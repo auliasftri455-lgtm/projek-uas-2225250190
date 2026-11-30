@@ -118,6 +118,23 @@ export function isianDaftar({ bilangan }) {
   };
 }
 
+/** Tabel kelipatan (alat psikologis RMT): baris = bilangan, kolom = kelipatan ke-1, ke-2, … */
+export function isianTabelKelipatan({ bilangan, kolom, label = {} }) {
+  const input = {};
+  const kepala = h('tr', {}, h('th', { scope: 'col' }, ''), Array.from({ length: kolom }, (_, i) => h('th', { scope: 'col', class: 'angka' }, `ke-${i + 1}`)));
+  const baris = bilangan.map((n) => {
+    input[n] = Array.from({ length: kolom }, (_, i) =>
+      h('input', { type: 'text', inputmode: 'numeric', maxlength: 4, autocomplete: 'off', 'aria-label': `${label[n] || `Kelipatan ${n}`}, kotak ke-${i + 1}` }),
+    );
+    return h('tr', {}, h('th', { scope: 'row' }, label[n] || `×${n}`), input[n].map((x) => h('td', {}, x)));
+  });
+  return {
+    el: h('div', { class: 'tabel-wadah' }, h('table', { class: 'tabel-isian' }, h('thead', {}, kepala), h('tbody', {}, baris))),
+    nilai: () => Object.fromEntries(bilangan.map((n) => [n, input[n].map((x) => x.value.trim())])),
+    isi: (v) => bilangan.forEach((n) => input[n].forEach((x, i) => (x.value = v?.[n]?.[i] ?? ''))),
+  };
+}
+
 /** Isian tahap faktorisasi_kpk: pilih cara (bila boleh), isi faktorisasi/daftar, lalu KPK. */
 export function isianFaktorisasiKpk({ bilangan, boleh_kelipatan: bolehKelipatan, label_kpk: labelKpk, satuan }) {
   let cara = 'faktor';

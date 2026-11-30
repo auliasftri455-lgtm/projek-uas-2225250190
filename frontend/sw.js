@@ -1,7 +1,7 @@
 // Service worker: aplikasi tetap bisa dibuka tanpa internet (docs/04-ARSITEKTUR.md bagian 8).
 // Naikkan VERSI setiap kali berkas frontend berubah agar HP siswa mengambil versi baru.
 
-const VERSI = 'kpk-v3';
+const VERSI = 'kpk-v5';
 const CANGKANG = [
   '/',
   '/index.html',
@@ -18,6 +18,10 @@ const CANGKANG = [
   '/js/store.js',
   '/js/ui.js',
   '/js/components/catatan.js',
+  '/js/components/pemutar.js',
+  '/js/rmt/aktivitas.js',
+  '/js/rmt/fungsi.js',
+  '/js/rmt/langkah.js',
   '/js/components/isian.js',
   '/js/components/komponen.js',
   '/js/components/visual.js',

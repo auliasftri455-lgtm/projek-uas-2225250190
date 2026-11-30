@@ -1,181 +1,166 @@
-// Materi KPK (fitur F1, F2, F4): contoh lengkap -> contoh rumpang -> cek kewajaran.
-// Satu konsep per halaman.
+// Belajar dengan pendekatan RMT (Rigorous Mathematical Thinking).
+// #/belajar            → ikhtisar tiga fase
+// #/belajar/:fase/:no  → satu aktivitas: pengantar → langkah bermediasi → transendensi
+//
+// Kriteria Mediated Learning Experience (Feuerstein) yang diwujudkan:
+// - intensionalitas & resiprositas: tujuan dinyatakan di awal, siswa harus merespons setiap langkah;
+// - makna: "Mengapa ini penting?";
+// - transendensi: "Di mana lagi cara berpikir ini berguna?";
+// - perasaan kompeten: umpan balik pada proses ("kamu menemukannya sendiri").
 
-import { isianAngka, isianPangkat, pilihanGanda } from '../components/isian.js';
-import { kartuSoal, pitaUmpanBalik, posisiLangkah } from '../components/komponen.js';
-import { garisWaktu, pohonFaktor } from '../components/visual.js';
+import { catatLog } from '../api.js';
+import { centang } from '../components/isian.js';
+import { chipFungsi } from '../components/komponen.js';
+import { mainkanLangkah } from '../components/pemutar.js';
+import { LEVEL } from '../latihan-gen.js';
 import { atur, pergi } from '../layout.js';
-import { periksaFaktorisasi, periksaKpk, periksaPilihan } from '../pemeriksa.js';
+import { FASE, JUMLAH_AKTIVITAS, aktivitasFase, cariAktivitas } from '../rmt/aktivitas.js';
 import { bacaSaya, tulisSaya } from '../store.js';
 import { h, tombol } from '../ui.js';
 
-/** p('teks', ...) atau p({ class: '...' }, 'teks', ...) */
-const p = (...isi) =>
-  isi[0] && typeof isi[0] === 'object' && !(isi[0] instanceof Node) ? h('p', isi[0], ...isi.slice(1)) : h('p', {}, ...isi);
-const b = (teks) => h('strong', {}, teks);
+const progres = () => bacaSaya('rmt', {});
 
-/** Latihan kecil di dalam materi: isian + tombol Periksa + pita umpan balik. */
-function cobaKecil(isian, periksa) {
-  const pita = pitaUmpanBalik();
-  return h('div', { class: 'kartu' }, isian.el, tombol('Periksa', () => pita.tampil(periksa(isian.nilai())), { varian: 'utama' }), pita.el);
+/** Aktivitas pertama yang belum selesai (urut fase), untuk tombol "Lanjutkan". */
+export function aktivitasBerikutnya() {
+  const p = progres();
+  for (const f of [1, 2, 3]) {
+    const daftar = aktivitasFase(f);
+    const i = daftar.findIndex((a) => !p[a.id]?.selesai);
+    if (i >= 0) return { fase: f, nomor: i + 1, aktivitas: daftar[i] };
+  }
+  return null;
 }
 
-const HALAMAN = [
-  {
-    judul: 'Apa itu kelipatan?',
-    isi: () => [
-      p('Kelipatan suatu bilangan didapat dengan mengalikan bilangan itu dengan 1, 2, 3, dan seterusnya.'),
-      h('div', { class: 'kartu' },
-        p(b('Kelipatan 4: '), '4 × 1 = 4, 4 × 2 = 8, 4 × 3 = 12, …'),
-        p('Jadi kelipatan 4 adalah ', b('4, 8, 12, 16, 20, 24, …')),
-        p({}, 'Bayangkan lampu yang menyala setiap 4 detik. Lampu itu menyala pada detik ke-4, 8, 12, dan seterusnya:'),
-        garisWaktu([4], 24),
-      ),
-      p('Perhatikan: setiap titik berjarak sama, yaitu 4.'),
-    ],
-  },
-  {
-    judul: 'Kelipatan persekutuan & KPK',
-    isi: () => [
-      h('div', { class: 'kartu' },
-        h('h3', {}, 'Contoh lengkap'),
-        p('Lampu merah menyala setiap ', b('4 detik'), ', lampu biru setiap ', b('6 detik'), '. Keduanya menyala bersamaan di detik ke-0. Kapan mereka menyala bersamaan lagi?'),
-        garisWaktu([4, 6], 36, { satuan: 'detik' }),
-        h('ol', {},
-          h('li', {}, 'Kelipatan 4: 4, 8, ', b('12'), ', 16, 20, ', b('24'), ', …'),
-          h('li', {}, 'Kelipatan 6: 6, ', b('12'), ', 18, ', b('24'), ', 30, …'),
-          h('li', {}, 'Yang ada di kedua daftar (kelipatan persekutuan): 12, 24, 36, …'),
-          h('li', {}, 'Yang ', b('paling kecil'), ' adalah 12. Jadi ', b('KPK(4, 6) = 12'), '.'),
-        ),
-      ),
-      p('Titik kuning adalah saat kedua lampu menyala bersamaan. Titik kuning pertama adalah KPK-nya.'),
-    ],
-  },
-  {
-    judul: 'Cara faktorisasi prima',
-    isi: () => [
-      p('Untuk bilangan besar, mendaftar kelipatan terlalu panjang. Gunakan ', b('pohon faktor'), '.'),
-      h('div', { class: 'kartu' },
-        h('h3', {}, 'Coba: ketuk bilangannya'),
-        pohonFaktor(24),
-        p({ class: 'kecil muted' }, 'Bilangan prima (lingkaran hijau) tidak bisa dibagi lagi selain oleh 1 dan dirinya sendiri.'),
-      ),
-      h('div', { class: 'kartu' },
-        h('h3', {}, 'Contoh lengkap: KPK(12, 18)'),
-        pohonFaktor(12, { interaktif: false }),
-        pohonFaktor(18, { interaktif: false }),
-        h('ol', {},
-          h('li', {}, '12 = 2² × 3 dan 18 = 2 × 3²'),
-          h('li', {}, 'Faktor prima yang muncul: 2 dan 3'),
-          h('li', {}, 'Ambil pangkat ', b('tertinggi'), ': 2² (dari 12) dan 3² (dari 18)'),
-          h('li', {}, 'KPK = 2² × 3² = 4 × 9 = ', b('36')),
-        ),
-      ),
-    ],
-  },
-  {
-    judul: 'Memilih cara yang tepat',
-    isi: () => [
-      h('div', { class: 'kartu' },
-        h('h3', {}, 'Cara mana yang dipakai?'),
-        h('ul', {},
-          h('li', {}, b('Bilangan kecil'), ' (misalnya 4 dan 6) → daftar kelipatan cukup cepat.'),
-          h('li', {}, b('Bilangan besar atau tiga bilangan'), ' (misalnya 18, 24, 30) → faktorisasi prima lebih rapi.'),
-        ),
-        p({ class: 'kecil muted' }, 'Keduanya selalu menghasilkan jawaban yang sama. Pilih yang paling nyaman untukmu.'),
-      ),
-      h('div', { class: 'kartu' },
-        h('h3', {}, 'KPK atau FPB?'),
-        p(b('KPK'), ' → mencari kelipatan: "bersamaan lagi", "serentak", "bertemu lagi", "sama tinggi".'),
-        p(b('FPB'), ' → mencari pembagi: "dibagi sama banyak", "sebanyak-banyaknya", "sepanjang mungkin".'),
-      ),
-      h('div', { class: 'kartu' },
-        h('h3', {}, '⚠️ Kesalahan yang sering terjadi'),
-        p('Mengalikan dua bilangan ', b('belum tentu'), ' menghasilkan KPK.'),
-        p('8 × 12 = 96, padahal KPK(8, 12) = 24. Hasil kali hanya sama dengan KPK jika kedua bilangan tidak punya faktor persekutuan selain 1 (misalnya 4 dan 5).'),
-      ),
-    ],
-  },
-  {
-    judul: 'Giliranmu (1)',
-    isi: () => [
-      p('Daftar kelipatan sudah ditulis. Kamu tinggal melengkapi langkah terakhir.'),
-      kartuSoal({ judul: 'Contoh rumpang', teks: 'Tentukan KPK dari 10 dan 15.', sorotan: [{ teks: '10', warna: 'a' }, { teks: '15', warna: 'b' }] }),
-      h('div', { class: 'kartu' },
-        p(h('mark', { class: 'hl hl-a' }, 'Kelipatan 10'), ': 10, 20, 30, 40, 50, 60'),
-        p(h('mark', { class: 'hl hl-b' }, 'Kelipatan 15'), ': 15, 30, 45, 60'),
-      ),
-      cobaKecil(isianAngka({ label: 'Bilangan terkecil yang ada di kedua daftar adalah' }), (v) => periksaKpk([10, 15], v)),
-    ],
-  },
-  {
-    judul: 'Giliranmu (2)',
-    isi: () => {
-      const pangkat = isianPangkat({ bilangan: [30], basis: [2, 3, 5] });
-      const kpkInput = isianAngka({ label: 'KPK(20, 30) =' });
-      const pita = pitaUmpanBalik();
-      return [
-        p('Faktorisasi 20 sudah dikerjakan. Lengkapi faktorisasi 30, lalu tentukan KPK-nya.'),
-        h('div', { class: 'kartu' },
-          h('div', { class: 'baris-faktor' }, '20 = 2² × 5', h('span', { class: 'muted kecil', style: { marginLeft: '8px' } }, '✓ sudah dikerjakan')),
-          pangkat.el,
-          kpkInput.el,
-          tombol('Periksa', () => {
-            const f = periksaFaktorisasi(30, pangkat.nilai()[30]);
-            pita.tampil(f.benar ? periksaKpk([20, 30], kpkInput.nilai()) : f);
-          }, { varian: 'utama' }),
-          pita.el,
-        ),
-      ];
-    },
-  },
-  {
-    judul: 'Cek kewajaran jawabanmu',
-    isi: () => [
-      p('Tidak perlu selalu bertanya ke guru. Kamu bisa memeriksa jawaban KPK sendiri dengan tiga pertanyaan:'),
-      h('div', { class: 'kartu' },
-        h('ol', {},
-          h('li', {}, 'Apakah jawabanku ', b('habis dibagi setiap bilangan'), '?'),
-          h('li', {}, 'Apakah jawabanku ', b('tidak lebih kecil'), ' dari bilangan terbesar?'),
-          h('li', {}, 'Apakah ada kelipatan bersama yang ', b('lebih kecil'), '? Coba bagi jawabanmu dengan 2 atau 3, lalu cek lagi.'),
-        ),
-      ),
-      kartuSoal({ judul: 'Coba', teks: 'Rudi menjawab KPK(6, 8) = 30. Apakah jawaban Rudi masuk akal?' }),
-      cobaKecil(
-        pilihanGanda({ opsi: ['Ya, masuk akal', 'Tidak, karena 30 tidak habis dibagi 8', 'Tidak, karena 30 terlalu kecil'] }),
-        (v) => periksaPilihan(v, 1, 'Benar! 30 : 8 tidak bulat, jadi 30 bukan kelipatan 8. KPK(6, 8) = 24.', 'Coba bagi 30 dengan 6, lalu dengan 8. Apakah keduanya bulat?'),
-      ),
-    ],
-  },
-];
+export function ringkasProgresRmt() {
+  const p = progres();
+  return Object.fromEntries([1, 2, 3].map((f) => [f, aktivitasFase(f).filter((a) => p[a.id]?.selesai).length]));
+}
 
-export function viewBelajar(nomor) {
-  const total = HALAMAN.length;
-  const i = Math.min(Math.max(Number(nomor || bacaSaya('belajar_terakhir', 1)), 1), total);
-  tulisSaya('belajar_terakhir', i);
-  const selesai = new Set(bacaSaya('belajar_selesai', []));
-  selesai.add(i);
-  tulisSaya('belajar_selesai', [...selesai]);
-  const hal = HALAMAN[i - 1];
-  atur({ judul: 'Belajar KPK', rute: 'belajar', kembali: '#/beranda', nav: true });
+export function viewBelajar(fase, nomor) {
+  if (fase && nomor) return viewAktivitas(Number(fase), Number(nomor));
+  atur({ judul: 'Belajar (RMT)', rute: 'belajar', kembali: '#/beranda' });
+  const p = progres();
+  const latihan = bacaSaya('latihan', {});
+  const lanjut = aktivitasBerikutnya();
+  const levelSelesai = Object.keys(LEVEL).filter((l) => latihan[l]?.selesai).length;
 
-  const daftarIsi = h('details', { class: 'kartu-soal' },
-    h('summary', {}, 'Daftar isi'),
-    h('ol', { class: 'isi-soal' }, HALAMAN.map((x, k) => h('li', {}, h('a', { href: `#/belajar/${k + 1}` }, x.judul, selesai.has(k + 1) ? ' ✓' : '')))),
-  );
+  const kartuFase = (f) => {
+    const daftar = aktivitasFase(f);
+    const selesai = daftar.filter((a) => p[a.id]?.selesai).length;
+    return h('section', { class: 'kartu' },
+      h('p', { class: 'label-fase' }, `Fase ${f} · ${FASE[f].nama}`),
+      h('h2', {}, FASE[f].ringkas),
+      h('p', { class: 'muted kecil' }, FASE[f].ajakan),
+      h('ol', { class: 'daftar-aktivitas' },
+        daftar.map((a, i) =>
+          h('li', {},
+            h('a', { href: `#/belajar/${f}/${i + 1}` },
+              h('span', { class: 'status-aktivitas', 'aria-label': p[a.id]?.selesai ? 'selesai' : 'belum' }, p[a.id]?.selesai ? '✓' : String(i + 1)),
+              h('span', {}, a.judul)),
+          ),
+        ),
+        f === 3
+          ? h('li', {}, h('a', { href: '#/latihan' },
+              h('span', { class: 'status-aktivitas', 'aria-label': levelSelesai === 5 ? 'selesai' : 'belum' }, levelSelesai === 5 ? '✓' : '🎯'),
+              h('span', {}, `Latihan bertingkat level 1–5 (${levelSelesai}/5 level selesai)`)))
+          : null,
+      ),
+      h('p', { class: 'kecil muted', style: { margin: 0 } }, `${selesai} dari ${JUMLAH_AKTIVITAS[f]} aktivitas selesai`),
+    );
+  };
 
-  return h(
-    'div',
-    {},
-    ...posisiLangkah(`Bagian ${i} dari ${total}`, '', i / total),
-    h('h2', {}, hal.judul),
-    ...[hal.isi()].flat(),
-    h('div', { class: 'baris-tombol' },
-      i > 1 ? tombol('← Sebelumnya', () => pergi(`#/belajar/${i - 1}`)) : null,
-      i < total
-        ? tombol('Lanjut →', () => pergi(`#/belajar/${i + 1}`), { varian: 'utama' })
-        : tombol('Mulai latihan →', () => pergi('#/latihan'), { varian: 'utama' }),
+  return h('div', {},
+    h('div', { class: 'kartu' },
+      h('h2', {}, 'Belajar KPK dengan RMT'),
+      h('p', {}, 'RMT (Rigorous Mathematical Thinking) mengajakmu berpikir teliti dalam tiga fase: mengasah cara berpikir, menemukan konsep KPK sendiri, lalu melatih dan menerapkannya.'),
+      h('p', { class: 'kecil muted' }, 'Jika bingung, ketuk "🤔 Bantu aku berpikir". Kamu akan mendapat pertanyaan yang menuntunmu, bukan jawabannya.'),
+      lanjut ? h('a', { class: 'tombol utama penuh', href: `#/belajar/${lanjut.fase}/${lanjut.nomor}` }, `Lanjutkan: ${lanjut.aktivitas.judul} →`) : h('p', {}, h('strong', {}, '🎉 Semua aktivitas sudah selesai.')),
     ),
-    h('div', { style: { marginTop: '24px' } }, daftarIsi),
+    [1, 2, 3].map(kartuFase),
   );
 }
+
+function viewAktivitas(fase, nomor) {
+  const akt = cariAktivitas(fase, nomor);
+  if (!akt) {
+    pergi('#/belajar');
+    return h('div');
+  }
+  atur({ judul: `Fase ${fase}: ${FASE[fase].ringkas}`, kembali: '#/belajar', nav: false });
+  const wadah = h('div');
+  const langkah = akt.langkah();
+
+  // 1) Pengantar: intensionalitas (tujuan) dan makna
+  wadah.append(
+    h('div', { class: 'kartu' },
+      h('p', { class: 'label-fase' }, `Fase ${fase} · ${FASE[fase].nama}`),
+      h('h2', {}, akt.judul),
+      h('h3', {}, '🎯 Tujuan'),
+      h('p', {}, akt.tujuan),
+      h('h3', {}, '💡 Mengapa penting?'),
+      h('p', {}, akt.makna),
+      h('h3', {}, '🧰 Alat berpikir'),
+      h('p', {}, akt.alat),
+      chipFungsi(akt.fungsi),
+      h('p', { class: 'kecil muted' }, `${langkah.length} langkah · tanpa batas waktu`),
+      tombol('Mulai →', mulai, { varian: 'utama penuh' }),
+    ),
+  );
+
+  function mulai() {
+    mainkanLangkah({
+      wadah,
+      langkah,
+      kartu: akt.kartu,
+      posisi: (l) => [akt.judul, `Langkah ${l + 1} dari ${langkah.length}`, l / langkah.length],
+      asal: 'rmt',
+      dataLog: { fase, aktivitas: akt.id },
+      onSelesai: penutup,
+    });
+  }
+
+  // 2) Penutup: perasaan kompeten + transendensi
+  function penutup({ mediasi, salah, selesai }) {
+    const p = progres();
+    p[akt.id] = { selesai: true, mediasi: Math.min(mediasi, p[akt.id]?.mediasi ?? Infinity) };
+    tulisSaya('rmt', p);
+    catatLog('rmt', { fase, aktivitas: akt.id, mediasi, salah });
+
+    // Refleksi tertulis pada aktivitas refleksi dikirim apa adanya (data kualitatif penelitian).
+    const jawabRefleksi = selesai.filter((x) => x.langkah.labelJawaban).map((x) => ({ pertanyaan: x.langkah.instruksi, jawaban: x.langkah.labelJawaban(x.nilai) }));
+    if (jawabRefleksi.length) catatLog('refleksi', { aktivitas: akt.id, jenis: 'refleksi', jawaban: jawabRefleksi });
+
+    const trans = akt.transendensi ? centang({ opsi: akt.transendensi.opsi }) : null;
+    const berikut = cariAktivitas(fase, nomor + 1);
+    const tujuanBerikut = berikut ? `#/belajar/${fase}/${nomor + 1}` : fase < 3 ? `#/belajar/${fase + 1}/1` : '#/latihan';
+    const labelBerikut = berikut ? `Berikutnya: ${berikut.judul} →` : fase < 3 ? `Lanjut ke Fase ${fase + 1} →` : 'Ke latihan bertingkat →';
+
+    const simpanTransendensi = () => {
+      if (!trans) return;
+      const pilih = trans.nilai();
+      if (pilih.length) {
+        catatLog('refleksi', { aktivitas: akt.id, jenis: 'transendensi', pertanyaan: akt.transendensi.pertanyaan, jawaban: pilih.map((i) => akt.transendensi.opsi[i]) });
+      }
+    };
+
+    wadah.replaceChildren(
+      h('div', { class: 'kartu tengah' },
+        h('p', { style: { fontSize: '2.2rem', margin: 0 }, 'aria-hidden': 'true' }, '🌟'),
+        h('h2', {}, fase === 2 ? 'Kamu menemukannya sendiri!' : 'Aktivitas selesai!'),
+        h('p', { class: 'muted' }, mediasi === 0 ? 'Semua langkah kamu selesaikan tanpa bantuan.' : `Kamu memakai ${mediasi} pertanyaan bantuan untuk berpikir. Itu bagian dari belajar.`),
+      ),
+      h('div', { class: 'kartu' }, h('h3', {}, 'Cara berpikir yang kamu latih'), chipFungsi(akt.fungsi)),
+      trans
+        ? h('div', { class: 'kartu' }, h('h3', {}, `🌉 ${akt.transendensi.pertanyaan}`), h('p', { class: 'kecil muted' }, 'Boleh pilih lebih dari satu, atau lewati.'), trans.el)
+        : document.createDocumentFragment(),
+      h('div', { class: 'baris-tombol' },
+        tombol('Daftar aktivitas', () => { simpanTransendensi(); pergi('#/belajar'); }),
+        tombol(labelBerikut, () => { simpanTransendensi(); pergi(tujuanBerikut); }, { varian: 'utama' }),
+      ),
+    );
+    window.scrollTo(0, 0);
+  }
+
+  return wadah;
+}
+

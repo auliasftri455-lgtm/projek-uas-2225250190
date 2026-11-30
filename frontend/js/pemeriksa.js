@@ -112,4 +112,60 @@ export function periksaCentang(pilih, kunci) {
   return salah(`Masih ada ${kurang} informasi penting yang belum dicentang.`);
 }
 
+/** Jawaban berupa satu bilangan tertentu (bukan KPK/FPB), misalnya hasil bagi. */
+export function periksaAngka(jawab, kunci, { pesanBenar, petunjukSalah } = {}) {
+  const x = parseAngka(jawab);
+  if (x === null) return salah('Tulis jawabanmu dalam bentuk bilangan.');
+  if (Math.abs(x - kunci) < 1e-9) return benar(pesanBenar || 'Benar!');
+  return salah(petunjukSalah || `${x} belum tepat. Hitung lagi langkahnya pelan-pelan.`);
+}
+
+/** Himpunan bilangan (urutan bebas), misalnya "semua faktor 24". */
+export function periksaHimpunan(teks, kunci, { nama = 'bilangan' } = {}) {
+  const d = parseDaftar(teks);
+  if (!d) return salah('Tulis bilangan dipisah koma, contoh: 1, 2, 3.');
+  const set = new Set(d);
+  const lebih = [...set].filter((x) => !kunci.includes(x));
+  if (lebih.length) return salah(`${lebih[0]} tidak termasuk ${nama} yang dicari. Periksa lagi bilangan itu.`);
+  const kurang = kunci.filter((x) => !set.has(x)).length;
+  if (kurang) return salah(`Semua yang kamu tulis benar, tetapi masih ada ${kurang} ${nama} yang belum ditemukan.`);
+  return benar(`Benar! Kamu menemukan semua ${kunci.length} ${nama}.`);
+}
+
+/** Tabel kelipatan: { 6: ['6','12',...], 9: [...] } dengan `kolom` kotak per baris. */
+export function periksaTabelKelipatan(bilangan, nilai, kolom) {
+  for (const n of bilangan) {
+    const baris = nilai?.[n] || [];
+    for (let i = 0; i < kolom; i++) {
+      const v = baris[i];
+      if (v === undefined || String(v).trim() === '') return salah(`Kotak ke-${i + 1} pada baris ×${n} masih kosong.`);
+      const x = parseAngka(v);
+      if (x !== n * (i + 1)) {
+        return salah(
+          x !== null && x % n !== 0
+            ? `Baris ×${n}, kotak ke-${i + 1}: ${x} tidak habis dibagi ${n}. Berapa ${n} × ${i + 1}?`
+            : `Baris ×${n}, kotak ke-${i + 1}: belum tepat. Berapa ${n} × ${i + 1}?`,
+        );
+      }
+    }
+  }
+  return benar('Benar! Tabelmu lengkap dan rapi.');
+}
+
+/** Waktu "07.24" / "7:24". */
+export function parseWaktu(teks) {
+  const m = String(teks ?? '').trim().match(/^(\d{1,2})\s*[.:]\s*(\d{2})$/);
+  if (!m) return null;
+  const jam = Number(m[1]);
+  const menit = Number(m[2]);
+  return jam > 23 || menit > 59 ? null : jam * 60 + menit;
+}
+
+export function periksaWaktu(teks, kunci) {
+  const x = parseWaktu(teks);
+  if (x === null) return salah('Tulis waktu seperti ini: 07.30');
+  if (x === parseWaktu(kunci)) return benar(`Benar! Pukul ${kunci}.`);
+  return salah('Belum tepat. Mulai dari waktu awal, lalu tambahkan selang waktunya.');
+}
+
 export { faktorisasi };

@@ -111,3 +111,44 @@ def test_log(app, kelas):
     c = siswa_masuk(app, kelas["kode"])
     r = c.post("/api/log", json={"entri": [{"jenis": "petunjuk", "data": {"level": 1}}]})
     assert r.status_code == 204
+
+
+def test_rmt_progres_refleksi_dan_csv(app, guru, kelas):
+    c = siswa_masuk(app, kelas["kode"])
+    log = [
+        {"jenis": "rmt", "data": {"fase": 1, "aktivitas": "f1-pola", "mediasi": 2, "salah": 1}},
+        {"jenis": "rmt", "data": {"fase": 1, "aktivitas": "f1-pola", "mediasi": 0, "salah": 0}},  # diulang: tetap 1
+        {"jenis": "rmt", "data": {"fase": 2, "aktivitas": "f2-temukan"}},
+        {"jenis": "rmt", "data": {"fase": "bukan angka"}},  # data rusak diabaikan
+        {"jenis": "latihan", "data": {"level": 1, "soal": 1, "bintang": 3}},
+        {"jenis": "petunjuk", "data": {"asal": "rmt", "ke": 1}},
+        {"jenis": "refleksi", "data": {"aktivitas": "f1-pola", "jenis": "transendensi", "pertanyaan": "Di mana lagi?", "jawaban": ["Jadwal"]}},
+        {"jenis": "refleksi", "data": {"aktivitas": "f3-refleksi", "jenis": "refleksi", "jawaban": [{"pertanyaan": "Satu hal", "jawaban": "KPK itu terkecil"}]}},
+    ]
+    assert c.post("/api/log", json={"entri": log}).status_code == 204
+
+    hasil = guru.get(f"/api/guru/kelas/{kelas['id']}/hasil").json()
+    assert hasil["siswa"][0]["rmt"] == {"fase1": 1, "fase2": 1, "fase3": 0, "latihan": 1, "refleksi": 2}
+
+    refleksi = guru.get(f"/api/guru/kelas/{kelas['id']}/refleksi").json()
+    assert {r["aktivitas"] for r in refleksi} == {"f1-pola", "f3-refleksi"}
+    assert any(r["jawaban"] == ["Jadwal"] for r in refleksi)
+
+    sesi = kerjakan_semua(c)
+    c.post(f"/api/tes/{sesi}/selesai")
+    # aktivitas SETELAH tes dikumpulkan tidak ikut dihitung pada baris tes itu
+    c.post("/api/log", json={"entri": [{"jenis": "rmt", "data": {"fase": 3, "aktivitas": "f3-transfer"}}]})
+    baris = guru.get(f"/api/guru/kelas/{kelas['id']}/ekspor.csv").text.strip().splitlines()
+    kepala = baris[0].lstrip("\ufeff").split(",")
+    data = dict(zip(kepala, baris[1].split(",")))
+    assert data["jumlah_mediasi"] == "0"  # mediasi terjadi sebelum tes dimulai
+    assert (data["aktivitas_fase1"], data["aktivitas_fase2"], data["aktivitas_fase3"]) == ("1", "1", "0")
+    assert (data["soal_latihan"], data["jumlah_refleksi"]) == ("1", "2")
+
+
+def test_refleksi_hanya_untuk_guru_kelas_itu(app, guru, kelas):
+    c = siswa_masuk(app, kelas["kode"])
+    assert c.get(f"/api/guru/kelas/{kelas['id']}/refleksi").status_code == 403
+    g2 = TestClient(app)
+    g2.post("/api/daftar/guru", json={"nama_pengguna": "pak_lain", "pin": "5555"})
+    assert g2.get(f"/api/guru/kelas/{kelas['id']}/refleksi").status_code == 404

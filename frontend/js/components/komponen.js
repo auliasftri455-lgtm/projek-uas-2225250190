@@ -1,5 +1,6 @@
 // Komponen tampilan dasar (docs/03-DESAIN.md bagian 4.3).
 
+import { namaFungsi } from '../rmt/fungsi.js';
 import { h, tombol } from '../ui.js';
 
 /** Memecah teks menjadi node, menandai potongan `sorotan` dengan <mark> (signaling). */
@@ -77,29 +78,39 @@ export function pitaUmpanBalik() {
 }
 
 /**
- * Petunjuk bertahap: 1 = arah, 2 = langkah, 3 = contoh sejenis. Petunjuk boleh berupa teks
- * atau fungsi yang mengembalikan elemen (misalnya garis waktu).
+ * Mediasi bertahap (Mediated Learning Experience, Feuerstein) — inti pendekatan RMT.
+ * Pertanyaan 1 = fokus pada tujuan, 2 = fokus pada proses, 3 = contoh/model atau alat psikologis.
+ * Mediasi boleh berupa teks atau fungsi yang mengembalikan elemen (misalnya garis bilangan).
  */
-export function tombolPetunjuk(daftar = [], onPakai = () => {}) {
+export function tombolMediasi(daftar = [], onPakai = () => {}) {
   let terpakai = 0;
   const ol = h('ol');
-  const btn = tombol('💡 Petunjuk', () => {
+  const wadah = h('div', { class: 'petunjuk', hidden: true }, h('p', { class: 'kecil muted', style: { margin: 0 } }, 'Pikirkan pertanyaan ini:'), ol);
+  const btn = tombol('🤔 Bantu aku berpikir', () => {
     if (terpakai >= daftar.length) return;
     const p = daftar[terpakai];
     ol.append(h('li', {}, typeof p === 'function' ? p() : p));
+    wadah.hidden = false;
     terpakai += 1;
     onPakai(terpakai);
-    btn.textContent = terpakai < daftar.length ? `💡 Petunjuk lagi (${terpakai}/${daftar.length})` : '💡 Semua petunjuk sudah dibuka';
+    btn.textContent = terpakai < daftar.length ? `🤔 Pertanyaan berikutnya (${terpakai}/${daftar.length})` : '🤔 Semua bantuan sudah dibuka';
     btn.disabled = terpakai >= daftar.length;
   }, { varian: 'kecil' });
   if (!daftar.length) btn.hidden = true;
   return {
     tombol: btn,
-    daftar: h('div', { class: 'petunjuk' }, ol),
+    daftar: wadah,
     get terpakai() {
       return terpakai;
     },
   };
+}
+
+/** Chip fungsi kognitif RMT yang sedang dilatih (menyadarkan siswa akan cara berpikirnya). */
+export function chipFungsi(ids = []) {
+  if (!ids.length) return document.createDocumentFragment();
+  const nama = ids.map(namaFungsi);
+  return h('p', { class: 'chip-fungsi', 'aria-label': `Cara berpikir yang dilatih: ${nama.join(', ')}` }, h('span', { 'aria-hidden': 'true' }, '🧠 '), nama.join(' · '));
 }
 
 /** Skala usaha mental Paas (1–9), untuk mengukur beban kognitif yang dirasakan. */

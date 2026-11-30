@@ -2,6 +2,7 @@
 
 import { api } from '../api.js';
 import { atur, pergi } from '../layout.js';
+import { JUMLAH_AKTIVITAS } from '../rmt/aktivitas.js';
 import { baca, hapus } from '../store.js';
 import { buatId, h, pesanGalat, tombol } from '../ui.js';
 
@@ -67,13 +68,16 @@ export async function viewGuruKelas(idKelas) {
     Object.entries(tab).forEach(([k, b]) => b.setAttribute('aria-selected', String(k === nama)));
     isi.replaceChildren(h('p', { class: 'muted' }, 'Memuat…'));
     try {
-      isi.replaceChildren(nama === 'hasil' ? tabelHasil(data) : await antreanPenilaian(idKelas));
+      const tampil = { hasil: () => tabelHasil(data), rmt: () => tabelRmt(data), nilai: () => antreanPenilaian(idKelas), refleksi: () => daftarRefleksi(idKelas) };
+      isi.replaceChildren(await tampil[nama]());
     } catch (e) {
       isi.replaceChildren(pesanGalat(e.message));
     }
   };
   tab.hasil = h('button', { type: 'button', role: 'tab', onclick: () => pilih('hasil') }, 'Hasil');
+  tab.rmt = h('button', { type: 'button', role: 'tab', onclick: () => pilih('rmt') }, 'RMT');
   tab.nilai = h('button', { type: 'button', role: 'tab', onclick: () => pilih('nilai') }, 'Penilaian');
+  tab.refleksi = h('button', { type: 'button', role: 'tab', onclick: () => pilih('refleksi') }, 'Refleksi');
   pilih('hasil');
 
   return h('div', {},
@@ -82,10 +86,10 @@ export async function viewGuruKelas(idKelas) {
       h('p', { class: 'kode-kelas', style: { margin: 0 } }, data.kelas.kode),
       h('p', { class: 'kecil muted' }, 'Siswa masuk dengan kode ini dan nama panggilan mereka.'),
     ),
-    h('div', { class: 'tab', role: 'tablist' }, tab.hasil, tab.nilai),
+    h('div', { class: 'tab tab-banyak', role: 'tablist' }, tab.hasil, tab.rmt, tab.nilai, tab.refleksi),
     isi,
     h('a', { class: 'tombol penuh', href: `/api/guru/kelas/${idKelas}/ekspor.csv`, download: '' }, '⬇ Unduh CSV untuk penelitian'),
-    h('p', { class: 'kecil muted' }, 'CSV berisi kode siswa (tanpa nama), skor per indikator, total, waktu pengerjaan, jumlah petunjuk, dan jumlah membuka catatan.'),
+    h('p', { class: 'kecil muted' }, 'CSV berisi kode siswa (tanpa nama), skor per indikator, total, waktu pengerjaan, jumlah pertanyaan mediasi, jumlah membuka catatan, serta kemajuan RMT (aktivitas per fase, soal latihan, refleksi) sampai tes dikumpulkan.'),
   );
 }
 
@@ -119,6 +123,47 @@ function tabelHasil(data) {
       ),
     ),
     h('p', { class: 'kecil muted' }, Object.entries(data.indikator).map(([k, v]) => `${k} = ${v}`).join(' · ') + '. Skor maksimum tiap indikator 6, total 24.'),
+  );
+}
+
+function tabelRmt(data) {
+  const sel = (n, maks) => h('td', { class: 'angka' }, maks ? `${n}/${maks}` : String(n));
+  return h('div', {},
+    h('div', { class: 'kartu tabel-wadah' },
+      h('table', {},
+        h('thead', {}, h('tr', {},
+          h('th', {}, 'Kode'), h('th', {}, 'Nama'),
+          h('th', { class: 'angka', title: 'Fase 1: Pengembangan kognitif' }, 'Fase 1'),
+          h('th', { class: 'angka', title: 'Fase 2: Pengembangan konten sebagai proses' }, 'Fase 2'),
+          h('th', { class: 'angka', title: 'Fase 3: Praktik konstruksi kognitif konseptual' }, 'Fase 3'),
+          h('th', { class: 'angka' }, 'Soal latihan'), h('th', { class: 'angka' }, 'Refleksi'),
+        )),
+        h('tbody', {}, data.siswa.length
+          ? data.siswa.map((s) => h('tr', {},
+              h('td', {}, s.kode_siswa), h('td', {}, s.nama),
+              sel(s.rmt.fase1, JUMLAH_AKTIVITAS[1]), sel(s.rmt.fase2, JUMLAH_AKTIVITAS[2]), sel(s.rmt.fase3, JUMLAH_AKTIVITAS[3]),
+              sel(s.rmt.latihan), sel(s.rmt.refleksi)))
+          : h('tr', {}, h('td', { colspan: 7, class: 'muted' }, 'Belum ada siswa.'))),
+      ),
+    ),
+    h('p', { class: 'kecil muted' }, 'Fase = banyak aktivitas RMT yang sudah diselesaikan. Soal latihan = soal Fase 3 yang diselesaikan. Refleksi = jawaban refleksi dan transendensi yang diisi.'),
+  );
+}
+
+async function daftarRefleksi(idKelas) {
+  const daftar = await api(`/guru/kelas/${idKelas}/refleksi`);
+  if (!daftar.length) return h('p', { class: 'muted' }, 'Belum ada refleksi dari siswa.');
+  const tulis = (j) =>
+    Array.isArray(j)
+      ? h('ul', {}, j.map((x) => h('li', {}, typeof x === 'object' && x ? [h('strong', {}, String(x.pertanyaan || '')), h('br'), Array.isArray(x.jawaban) ? x.jawaban.join('; ') : String(x.jawaban || '—')] : String(x))))
+      : h('p', {}, String(j));
+  return h('div', {},
+    h('p', { class: 'muted kecil' }, 'Jawaban refleksi (berpikir reflektif) dan transendensi (menghubungkan ke situasi lain) dari siswa. Berguna sebagai data kualitatif.'),
+    daftar.map((r) => h('div', { class: 'kartu' },
+      h('p', { class: 'kecil muted', style: { margin: 0 } }, `${r.kode_siswa} · ${r.nama} · ${r.aktivitas} · ${r.waktu.replace('T', ' ')}`),
+      r.pertanyaan ? h('h3', {}, r.pertanyaan) : null,
+      tulis(r.jawaban),
+    )),
   );
 }
 

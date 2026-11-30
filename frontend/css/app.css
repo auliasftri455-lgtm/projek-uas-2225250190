@@ -724,3 +724,133 @@ th.angka {
     transition: background-color 120ms ease, border-color 120ms ease;
   }
 }
+
+/* ---------- RMT ---------- */
+.label-fase {
+  margin: 0 0 4px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--primary);
+}
+.chip-fungsi {
+  display: inline-block;
+  margin: 0 0 14px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--primary-soft);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+.daftar-aktivitas {
+  list-style: none;
+  margin: 8px 0 12px;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.daftar-aktivitas a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: var(--tap);
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: inherit;
+  text-decoration: none;
+}
+.daftar-aktivitas a:hover {
+  border-color: var(--primary);
+}
+.status-aktivitas {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--surface-2);
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+.daftar-fungsi {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 0.92rem;
+}
+.daftar-fungsi li {
+  padding: 3px 0;
+  color: var(--muted);
+}
+.daftar-fungsi li.terlatih {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.venn {
+  width: 100%;
+  max-width: 400px;
+  height: auto;
+  display: block;
+  margin: 4px auto 14px;
+}
+.venn text {
+  fill: var(--text);
+  font-family: var(--font);
+}
+.venn .label {
+  font-weight: 700;
+}
+.venn-a {
+  fill: var(--hl-a);
+  fill-opacity: 0.55;
+  stroke: var(--text);
+  stroke-width: 1.5;
+}
+.venn-b {
+  fill: var(--hl-b);
+  fill-opacity: 0.55;
+  stroke: var(--text);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 4;
+}
+
+.tabel-isian th,
+.tabel-isian td {
+  padding: 3px 2px;
+  border-bottom: 0;
+  text-align: center;
+}
+.tabel-isian th[scope='row'] {
+  text-align: left;
+  padding-right: 6px;
+}
+.tabel-isian input {
+  width: 40px;
+  height: 44px;
+  padding: 2px;
+  text-align: center;
+  font-size: 1rem;
+  font-weight: 700;
+  border: 2px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
+.tabel-isian input:focus {
+  border-color: var(--primary);
+  outline: none;
+}
+.tab-banyak button {
+  font-size: 0.85rem;
+  padding: 0 4px;
+}
+.posisi span:last-child {
+  white-space: nowrap;
+}
+.tabel-pangkat td.angka {
+  text-align: center;
+}

@@ -1,84 +1,99 @@
-// Pembuat soal latihan bertingkat (fitur F7). Setiap soal terdiri atas beberapa langkah;
-// setiap langkah punya isian, pemeriksa, ringkasan, dan 3 petunjuk bertahap.
+// Pembuat soal latihan bertingkat — Fase 3 RMT (praktik konstruksi kognitif konseptual).
+// Setiap langkah: isian, pemeriksa, ringkasan, fungsi kognitif, 3 pertanyaan mediasi, dan kunci contoh.
 
-import { centang, isianAngka, isianDaftar, isianPangkat, pilihanGanda } from './components/isian.js';
-import { garisWaktu, pohonFaktor } from './components/visual.js';
-import { faktorisasi, formatFaktorisasi, fpb, kpk, prima } from './kpk.js';
-import {
-  parseFaktorisasi, periksaCentang, periksaFaktorisasi, periksaFpb, periksaKelipatan, periksaKpk, periksaPilihan,
-} from './pemeriksa.js';
+import { isianAngka, isianDaftar } from './components/isian.js';
+import { diagramVenn, garisWaktu } from './components/visual.js';
+import { faktorisasi, fpb, kpk, prima } from './kpk.js';
+import { periksaFpb, periksaKelipatan, periksaKpk } from './pemeriksa.js';
+import { lCentang, lFaktorisasi, lPilihan } from './rmt/langkah.js';
 import { acak } from './ui.js';
 
 export const LEVEL = {
   1: { judul: 'Daftar kelipatan', keterangan: 'KPK dua bilangan kecil' },
-  2: { judul: 'Faktorisasi prima', keterangan: 'KPK dua bilangan dengan pohon faktor' },
-  3: { judul: 'Tiga bilangan', keterangan: 'KPK tiga bilangan' },
+  2: { judul: 'Faktorisasi prima', keterangan: 'KPK dua bilangan, lalu buktikan' },
+  3: { judul: 'Tiga bilangan', keterangan: 'KPK tiga bilangan, lalu buktikan' },
   4: { judul: 'KPK atau FPB?', keterangan: 'Soal cerita pendek' },
   5: { judul: 'Saring informasi', keterangan: 'Soal cerita dengan informasi tambahan' },
 };
 export const SOAL_PER_LEVEL = 5;
 
 const acakDari = (arr, rng) => arr[Math.floor(rng() * arr.length)];
+const rentang = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+/** Semua faktor primanya <= 7, sesuai bilangan yang lazim di buku SMP. */
+const faktorKecil = (n) => Object.keys(faktorisasi(n)).every((p) => Number(p) <= 7);
+/** [8, 12] -> "8 dan 12"; [4, 6, 9] -> "4, 6, dan 9" */
+const gabung = (b) => (b.length <= 2 ? b.join(' dan ') : `${b.slice(0, -1).join(', ')}, dan ${b[b.length - 1]}`);
 
-function pasangan(syarat, rentang, banyak, rng) {
+function pasangan(syarat, daftar, banyak, rng) {
   const kandidat = [];
-  for (const a of rentang) for (const b of rentang) if (a < b && syarat(a, b)) kandidat.push([a, b]);
+  for (const a of daftar) for (const b of daftar) if (a < b && syarat(a, b)) kandidat.push([a, b]);
   return acak(kandidat, rng).slice(0, banyak).map((p) => (rng() < 0.5 ? p : [p[1], p[0]]));
 }
-
-const rentang = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 
 // ---------------------------------------------------------------- langkah umum
 
 function langkahKelipatan(n, minimal) {
   return {
     instruksi: `Tulis ${minimal} kelipatan pertama dari ${n}.`,
+    fungsi: ['pencarian_sistematis', 'ketelitian'],
     buatIsian: () => {
       const d = isianDaftar({ bilangan: [n] });
       return { el: d.el, nilai: () => d.nilai()[n], isi: (v) => d.isi({ [n]: v }) };
     },
     periksa: (v) => periksaKelipatan(n, v, minimal),
     ringkas: (v) => `Kelipatan ${n}: ${v}`,
-    petunjuk: [
-      `Kelipatan ${n} adalah ${n} × 1, ${n} × 2, ${n} × 3, dan seterusnya.`,
-      `Mulai dari ${n}, lalu tambahkan ${n} terus: ${n}, ${2 * n}, …`,
+    kunciContoh: Array.from({ length: minimal }, (_, i) => n * (i + 1)).join(', '),
+    mediasi: [
+      `Apa arti "kelipatan ${n}"? Bilangan apa yang kamu dapat jika ${n} dikali 1, 2, 3, …?`,
+      `Jika bilangan pertama ${n}, berapa yang harus ditambahkan untuk mendapat bilangan berikutnya?`,
       () => garisWaktu([n], n * minimal),
     ],
   };
 }
 
-function langkahFaktorisasi(bilangan) {
-  const satu = bilangan.length === 1;
+function langkahKpk(bilangan, { instruksi, mediasi } = {}) {
+  const k = kpk(...bilangan);
+  const daftar = bilangan.join(', ');
   return {
-    instruksi: satu ? `Faktorkan ${bilangan[0]} menjadi faktor prima.` : `Faktorkan ${bilangan.join(', ')} menjadi faktor prima.`,
-    buatIsian: () => isianPangkat({ bilangan }),
-    periksa: (v) => {
-      for (const n of bilangan) {
-        const hasil = periksaFaktorisasi(n, v[n]);
-        if (!hasil.benar) return satu ? hasil : { ...hasil, pesan: `${n}: ${hasil.pesan}` };
-      }
-      return { benar: true, pesan: `Benar! ${bilangan.map((n) => `${n} = ${formatFaktorisasi(faktorisasi(n))}`).join('; ')}.` };
-    },
-    ringkas: (v) => bilangan.map((n) => `${n} = ${formatFaktorisasi(parseFaktorisasi(v[n]) || {})}`).join('; '),
-    petunjuk: [
-      'Bagi bilangan itu dengan bilangan prima terkecil (2, 3, 5, …) berulang-ulang.',
-      'Hitung berapa kali setiap bilangan prima dipakai. Itulah pangkatnya.',
-      () => pohonFaktor(bilangan[0]),
+    instruksi: instruksi || `Tentukan KPK(${daftar}).`,
+    fungsi: ['analisis_integrasi', 'generalisasi'],
+    buatIsian: () => isianAngka({ label: `KPK(${daftar}) =` }),
+    periksa: (v) => periksaKpk(bilangan, v),
+    ringkas: (v) => `KPK(${daftar}) = ${v}`,
+    kunciContoh: String(k),
+    mediasi: mediasi || [
+      'Faktor prima apa saja yang muncul di faktorisasimu? Semuanya ikut, atau hanya yang dimiliki bersama?',
+      'Untuk setiap faktor prima, pangkat mana yang kamu pilih: yang tertinggi atau yang terendah? Mengapa?',
+      bilangan.length === 2
+        ? () => diagramVenn(bilangan[0], bilangan[1])
+        : 'Ingat aturan yang kamu temukan: kalikan SEMUA faktor prima, masing-masing dengan pangkat TERTINGGI.',
     ],
   };
 }
 
-function langkahKpk(bilangan, { instruksi, petunjuk } = {}) {
+/** Artikulasi bukti logis: mengapa jawaban itu PASTI KPK (dua syarat KPK). */
+function langkahBukti(bilangan, rng) {
+  const k = kpk(...bilangan);
+  const daftar = bilangan.join(', ');
   return {
-    instruksi: instruksi || `Tentukan KPK(${bilangan.join(', ')}).`,
-    buatIsian: () => isianAngka({ label: `KPK(${bilangan.join(', ')}) =` }),
-    periksa: (v) => periksaKpk(bilangan, v),
-    ringkas: (v) => `KPK(${bilangan.join(', ')}) = ${v}`,
-    petunjuk: petunjuk || [
-      'Ambil SEMUA faktor prima yang muncul.',
-      'Untuk setiap faktor prima, pilih pangkat yang PALING TINGGI, lalu kalikan.',
-      'Contoh: 12 = 2² × 3 dan 18 = 2 × 3², maka KPK = 2² × 3² = 36.',
-    ],
+    ...lPilihan({
+      instruksi: `Buktikan: mengapa ${k} pasti KPK(${daftar})?`,
+      opsi: [
+        `${k} habis dibagi ${gabung(bilangan)}, dan tidak ada kelipatan persekutuan yang lebih kecil`,
+        'Karena KPK selalu sama dengan hasil kali semua bilangannya',
+        `Karena ${k} adalah bilangan terbesar yang membagi ${gabung(bilangan)}`,
+        'Karena setiap bilangan yang lebih besar dari semua bilangan itu adalah KPK',
+      ],
+      kunci: 0,
+      fungsi: ['bukti_logis', 'artikulasi'],
+      benar: 'Benar! Bukti KPK selalu memuat dua syarat: kelipatan semua bilangan, dan yang paling kecil.',
+      mediasi: [
+        'Apa saja syarat sebuah bilangan disebut KPK? Ingat arti setiap huruf K-P-K.',
+        'Syarat 1: kelipatan semua bilangan. Syarat 2: …?',
+        '"Bilangan terbesar yang membagi" adalah definisi FPB, bukan KPK.',
+      ],
+      rng,
+    }),
   };
 }
 
@@ -94,9 +109,9 @@ function soalLevel1([a, b]) {
       langkahKelipatan(b, minimal),
       langkahKpk([a, b], {
         instruksi: 'Bilangan terkecil yang ada di KEDUA daftar adalah …',
-        petunjuk: [
-          'Lihat ringkasan di atas: cari bilangan yang muncul di kedua daftar.',
-          'Mulai bandingkan dari bilangan yang paling kecil.',
+        mediasi: [
+          'Lihat ringkasan di atas. Bilangan mana yang muncul di KEDUA daftar?',
+          'Dari bilangan-bilangan yang sama itu, mana yang paling kecil?',
           () => garisWaktu([a, b], kpk(a, b) * 2),
         ],
       }),
@@ -104,84 +119,83 @@ function soalLevel1([a, b]) {
   };
 }
 
-function soalLevel2([a, b]) {
+function soalLevel2([a, b], rng) {
   return {
     teks: `Tentukan KPK dari ${a} dan ${b} dengan faktorisasi prima.`,
     sorotan: [],
-    langkah: [langkahFaktorisasi([a]), langkahFaktorisasi([b]), langkahKpk([a, b])],
+    langkah: [lFaktorisasi({ bilangan: [a] }), lFaktorisasi({ bilangan: [b] }), langkahKpk([a, b]), langkahBukti([a, b], rng)],
   };
 }
 
-function soalLevel3(bilangan) {
+function soalLevel3(bilangan, rng) {
   return {
     teks: `Tentukan KPK dari ${bilangan.join(', ')}.`,
     sorotan: [],
-    langkah: [langkahFaktorisasi(bilangan), langkahKpk(bilangan)],
+    langkah: [lFaktorisasi({ bilangan }), langkahKpk(bilangan), langkahBukti(bilangan, rng)],
   };
 }
 
 // ---------------------------------------------------------------- level 4–5 (soal cerita)
 
-const OPSI_KONSEP = ['KPK (mencari kelipatan bersama terkecil)', 'FPB (mencari pembagi bersama terbesar)'];
-
-function langkahKonsep(cerita) {
-  const kunci = cerita.konsep === 'KPK' ? 0 : 1;
-  return {
-    instruksi: 'Konsep apa yang dipakai untuk menjawab soal ini?',
-    buatIsian: () => {
-      const p = pilihanGanda({ opsi: OPSI_KONSEP });
-      return p;
-    },
-    periksa: (v) =>
-      periksaPilihan(
-        v,
-        kunci,
-        kunci === 0 ? 'Benar! Soal ini mencari waktu/jumlah yang merupakan kelipatan bersama.' : 'Benar! Soal ini membagi sama banyak, jadi mencari pembagi bersama.',
-        'Belum tepat. Apakah jawabannya lebih besar dari bilangan di soal (kelipatan) atau lebih kecil (pembagi)?',
-      ),
-    ringkas: (v) => `Konsep: ${v === 0 ? 'KPK' : 'FPB'}`,
-    petunjuk: [
-      'Cari kata kunci di soal: "bersamaan lagi", "serentak" → KPK. "Sebanyak-banyaknya", "sama banyak", "sepanjang mungkin" → FPB.',
-      'Apakah jawabannya akan LEBIH BESAR dari bilangan di soal? Jika ya, itu kelipatan (KPK).',
-      'Contoh: dua lampu menyala bersamaan lagi → KPK. Membagi 24 kue ke kotak sebanyak-banyaknya → FPB.',
+function langkahKonsep(cerita, rng) {
+  const kpkDicari = cerita.konsep === 'KPK';
+  return lPilihan({
+    instruksi: 'Apa yang sebenarnya ditanyakan soal ini?',
+    opsi: ['KPK (mencari kelipatan bersama terkecil)', 'FPB (mencari pembagi bersama terbesar)'],
+    kunci: kpkDicari ? 0 : 1,
+    acakOpsi: false,
+    fungsi: ['mendefinisikan_masalah'],
+    benar: kpkDicari ? 'Benar! Soal ini mencari waktu/jumlah yang merupakan kelipatan bersama.' : 'Benar! Soal ini membagi sama banyak, jadi mencari pembagi bersama.',
+    salah: 'Belum tepat. Apakah jawabannya akan lebih besar dari bilangan di soal (kelipatan) atau lebih kecil (pembagi)?',
+    mediasi: [
+      'Baca kalimat terakhir. Apa yang diminta: kapan "bersamaan lagi", atau "dibagi sama banyak"?',
+      'Apakah jawabannya akan LEBIH BESAR dari bilangan di soal? Jika ya, itu kelipatan.',
+      'Bayangkan diagram Venn: KPK = semua faktor, FPB = bagian tengah saja.',
     ],
-  };
+    rng,
+  });
 }
 
 function langkahJawabCerita(cerita) {
   const { bilangan, satuan, konsep } = cerita;
+  const kunci = konsep === 'KPK' ? kpk(...bilangan) : fpb(...bilangan);
   return {
-    instruksi: `Hitung jawabannya.`,
+    instruksi: 'Hitung jawabannya.',
+    fungsi: ['penyandian', 'analisis_integrasi'],
     buatIsian: () => isianAngka({ label: 'Jawaban', satuan }),
     periksa: (v) => (konsep === 'KPK' ? periksaKpk(bilangan, v) : periksaFpb(bilangan, v)),
     ringkas: (v) => `Jawaban: ${v} ${satuan}`,
-    petunjuk: [
-      `Bilangan yang dipakai: ${bilangan.join(', ')}.`,
-      `Hitung ${konsep}(${bilangan.join(', ')}) dengan cara yang kamu sukai.`,
-      konsep === 'KPK' ? () => garisWaktu(bilangan, null, { satuan }) : `Faktorkan setiap bilangan, lalu ambil faktor yang SAMA dengan pangkat TERKECIL.`,
+    kunciContoh: String(kunci),
+    mediasi: [
+      `Bilangan mana dari cerita yang kamu pakai? Ubah ceritanya menjadi ${konsep}(…).`,
+      `Cara mana yang paling cocok untuk ${bilangan.join(', ')}: daftar kelipatan, faktorisasi, atau diagram Venn?`,
+      konsep === 'KPK' ? () => garisWaktu(bilangan, null, { satuan }) : () => diagramVenn(bilangan[0], bilangan[1]),
     ],
   };
 }
 
 function langkahSaring(cerita) {
-  return {
+  return lCentang({
     instruksi: 'Centang informasi yang DIPERLUKAN untuk menjawab.',
-    buatIsian: () => centang({ opsi: cerita.info }),
-    periksa: (v) => periksaCentang(v, cerita.info_relevan),
-    ringkas: (v) => `Informasi penting: ${v.map((i) => cerita.info[i]).join('; ')}`,
-    petunjuk: [
+    opsi: cerita.info,
+    kunci: cerita.info_relevan,
+    fungsi: ['banyak_sumber', 'mendefinisikan_masalah'],
+    mediasi: [
       'Baca pertanyaannya dulu (kalimat terakhir). Apa yang ditanyakan?',
       'Untuk setiap informasi, tanyakan: jika angka ini diubah, apakah jawabannya ikut berubah?',
       'Harga, jumlah orang, atau jam buka biasanya tidak dipakai untuk soal KPK/FPB.',
     ],
-  };
+  });
 }
 
-function soalCerita(cerita, level) {
+function soalCerita(cerita, level, rng) {
   return {
     teks: cerita.teks,
     sorotan: level === 4 ? cerita.sorotan || [] : [], // level 5 tanpa sorotan: siswa menyaring sendiri
-    langkah: level === 5 ? [langkahSaring(cerita), langkahKonsep(cerita), langkahJawabCerita(cerita)] : [langkahKonsep(cerita), langkahJawabCerita(cerita)],
+    langkah:
+      level === 5
+        ? [langkahSaring(cerita), langkahKonsep(cerita, rng), langkahJawabCerita(cerita)]
+        : [langkahKonsep(cerita, rng), langkahJawabCerita(cerita)],
   };
 }
 
@@ -190,35 +204,37 @@ function soalCerita(cerita, level) {
 export function buatSoalLevel(level, bankCerita, rng = Math.random) {
   level = Number(level);
   if (level === 1) {
-    const ps = pasangan((a, b) => a !== b && kpk(a, b) / a <= 6 && kpk(a, b) / b <= 6 && kpk(a, b) !== b, rentang(2, 12), SOAL_PER_LEVEL, rng);
+    const ps = pasangan((a, b) => kpk(a, b) / a <= 6 && kpk(a, b) / b <= 6 && kpk(a, b) !== b, rentang(2, 12), SOAL_PER_LEVEL, rng);
     return ps.map(soalLevel1);
   }
   if (level === 2) {
-    const komposit = rentang(12, 60).filter((n) => !prima(n));
+    const komposit = rentang(12, 60).filter((n) => !prima(n) && faktorKecil(n));
     const ps = pasangan((a, b) => kpk(a, b) <= 360 && kpk(a, b) !== b && fpb(a, b) > 1, komposit, SOAL_PER_LEVEL, rng);
-    return ps.map(soalLevel2);
+    return ps.map((p) => soalLevel2(p, rng));
   }
   if (level === 3) {
     const hasil = [];
     let coba = 0;
-    while (hasil.length < SOAL_PER_LEVEL && coba < 1000) {
+    while (hasil.length < SOAL_PER_LEVEL && coba < 2000) {
       coba += 1;
       const t = [acakDari(rentang(2, 20), rng), acakDari(rentang(2, 20), rng), acakDari(rentang(2, 20), rng)];
-      const unik = new Set(t).size === 3;
-      const k = unik ? kpk(...t) : 0;
-      if (unik && k <= 180 && t.filter((n) => !prima(n)).length >= 2 && !t.includes(k)) {
-        if (!hasil.some((x) => x.join() === t.join())) hasil.push(t);
+      if (new Set(t).size !== 3) continue;
+      const k = kpk(...t);
+      const hasilKali = t[0] * t[1] * t[2];
+      // KPK harus lebih kecil dari hasil kali agar bukti "KPK = hasil kali" jelas salah.
+      if (k <= 180 && k < hasilKali && t.filter((n) => !prima(n)).length >= 2 && !t.includes(k) && !hasil.some((x) => x.join() === t.join())) {
+        hasil.push(t);
       }
     }
-    return hasil.map(soalLevel3);
+    return hasil.map((t) => soalLevel3(t, rng));
   }
   const cerita = bankCerita?.level?.[level] || [];
-  return acak(cerita, rng).slice(0, SOAL_PER_LEVEL).map((c) => soalCerita(c, level));
+  return acak(cerita, rng).slice(0, SOAL_PER_LEVEL).map((c) => soalCerita(c, level, rng));
 }
 
-/** Bintang per soal: 3 tanpa petunjuk, 2 dengan 1 petunjuk, 1 dengan 2 petunjuk atau lebih. */
-export function hitungBintang(petunjukTerpakai) {
-  if (petunjukTerpakai === 0) return 3;
-  if (petunjukTerpakai === 1) return 2;
+/** Bintang per soal: 3 tanpa bantuan mediasi, 2 dengan 1 bantuan, 1 dengan 2 bantuan atau lebih. */
+export function hitungBintang(mediasiTerpakai) {
+  if (mediasiTerpakai === 0) return 3;
+  if (mediasiTerpakai === 1) return 2;
   return 1;
 }

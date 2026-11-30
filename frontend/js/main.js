@@ -18,7 +18,7 @@ const RUTE = [
   [/^#\/masuk$/, viewMasuk, null],
   [/^#\/beranda$/, viewBeranda, 'siswa'],
   [/^#\/diagnostik$/, viewDiagnostik, 'siswa'],
-  [/^#\/belajar(?:\/(\d+))?$/, viewBelajar, 'siswa'],
+  [/^#\/belajar(?:\/([1-3])\/(\d+))?$/, viewBelajar, 'siswa'],
   [/^#\/latihan$/, viewLatihan, 'siswa'],
   [/^#\/latihan\/([1-5])$/, viewLatihanLevel, 'siswa'],
   [/^#\/tes$/, viewTes, 'siswa'],

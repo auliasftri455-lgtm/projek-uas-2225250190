@@ -152,3 +152,29 @@ setiap tahap dapat diberi skor terpisah:
 
 Rincian kunci, alternatif jawaban yang diterima, dan aturan *error carried forward* per tahap ditulis dalam
 `shared/soal/soal_literasi.json` saat fase implementasi (lihat [05-ROADMAP.md](05-ROADMAP.md)).
+
+## Keterkaitan dengan Fungsi Kognitif RMT
+
+Pemetaan ini **tambahan** untuk analisis penelitian dan tidak mengubah Tabel 2 maupun skornya. Tes mengukur hasil
+belajar (mathematical literacy), sedangkan RMT adalah pendekatan pembelajarannya (lihat
+[06-PENDEKATAN-RMT.md](06-PENDEKATAN-RMT.md)).
+
+| Soal | Tahap | Fungsi kognitif RMT yang paling dituntut |
+|---|---|---|
+| 1 (MR) | 1 | Mendefinisikan masalah |
+| | 2 | Menganalisis–mengintegrasikan, ketelitian |
+| | 3 | Membandingkan, memberikan bukti logis |
+| | 4 | Membandingkan |
+| | 5 | Mengartikulasikan bukti logis |
+| 2 (FS) | 1 | Memakai lebih dari satu sumber informasi (menyaring informasi relevan) |
+| | 2–3 | Menyandikan (encoding) situasi menjadi model; pelabelan besaran *t* |
+| | 4 | Menganalisis–mengintegrasikan |
+| | 5–6 | Menerjemahkan (decoding) hasil ke kalender; ketelitian |
+| 3 (EM) | 1 | Mendefinisikan masalah, mengaktifkan pengetahuan sebelumnya |
+| | 2–3 | Menganalisis–mengintegrasikan, ketelitian |
+| | 4 | Mengartikulasikan hasil |
+| 4 (IE) | 1 | Berpikir hipotetis-inferensial (menilai kewajaran) |
+| | 2 | Mendefinisikan masalah (KPK, bukan FPB) |
+| | 3–4 | Menganalisis–mengintegrasikan; menerjemahkan ke waktu |
+| | 5 | Memberikan bukti logis |
+| | 6 | Mengartikulasikan bukti logis |

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from datetime import datetime
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -63,3 +64,38 @@ def hitung_log(db: Session, sesi: SesiTes) -> dict[str, int]:
         q = q.where(LogAktivitas.waktu <= sesi.selesai)
     jenis = db.scalars(q).all()
     return {"petunjuk": jenis.count("petunjuk"), "buka_catatan": jenis.count("buka_catatan")}
+
+
+def hitung_rmt(db: Session, siswa_id: int, sampai: datetime | None = None) -> dict[str, int]:
+    """Kemajuan belajar RMT seorang siswa (sampai waktu tertentu, misalnya saat tes dikumpulkan).
+
+    fase1..fase3 = banyak aktivitas RMT berbeda yang diselesaikan per fase,
+    latihan = banyak soal latihan yang diselesaikan, refleksi = banyak refleksi/transendensi yang diisi.
+    """
+    q = select(LogAktivitas.jenis, LogAktivitas.data_json).where(
+        LogAktivitas.siswa_id == siswa_id, LogAktivitas.jenis.in_(("rmt", "latihan", "refleksi"))
+    )
+    if sampai is not None:
+        q = q.where(LogAktivitas.waktu <= sampai)
+    aktivitas: dict[int, set[str]] = {1: set(), 2: set(), 3: set()}
+    latihan = refleksi = 0
+    for jenis, data_json in db.execute(q).all():
+        if jenis == "latihan":
+            latihan += 1
+        elif jenis == "refleksi":
+            refleksi += 1
+        else:
+            try:
+                data = json.loads(data_json)
+                fase = int(data.get("fase"))
+                if fase in aktivitas:
+                    aktivitas[fase].add(str(data.get("aktivitas")))
+            except (ValueError, TypeError, AttributeError):
+                continue
+    return {
+        "fase1": len(aktivitas[1]),
+        "fase2": len(aktivitas[2]),
+        "fase3": len(aktivitas[3]),
+        "latihan": latihan,
+        "refleksi": refleksi,
+    }

@@ -12,6 +12,14 @@ Aplikasi web ini dirancang dengan prinsip **Cognitive Load Theory (CLT)**:
 | Extraneous Load | EL | Beban akibat cara penyajian yang buruk (rumus abstrak, petunjuk membingungkan) | Visual konkret, informasi penting ditandai, tanpa animasi hiasan |
 | Germane Load | GL | Usaha yang membangun skema pemahaman | Cek jawaban mandiri dengan alasan, catatan digital, refleksi |
 
+### 1.1 Pendekatan pembelajaran: Rigorous Mathematical Thinking (RMT)
+
+CLT menentukan **bagaimana materi ditampilkan**. RMT (Kinard & Kozulin, 2008) menentukan **bagaimana siswa
+belajar**: tiga fase (pengembangan kognitif → pengembangan konten sebagai proses → praktik konstruksi kognitif
+konseptual), mediasi bertanya ala Feuerstein, dan alat psikologis (tabel, garis bilangan, pohon faktor, diagram Venn).
+Pilihan ini menjawab temuan IL02 ("mencari rumus yang bener"): siswa perlu membangun konsep, bukan memilih rumus.
+Rincian ada di [06-PENDEKATAN-RMT.md](06-PENDEKATAN-RMT.md).
+
 ## 2. Sumber Data
 
 - Wawancara siswa **S01** (kelas VIII SMP, 5 November 2026, durasi 5 menit 50 detik) oleh Aulia Safitri.
@@ -44,6 +52,9 @@ untuk analisis penelitian.
 | F6 | Mencatat di buku sebagai bantuan (GL03) | Catatan berfungsi sebagai rujukan langkah | **Catatan Digital**: ringkasan cara KPK + catatan pribadi siswa, dapat dibuka saat latihan (frekuensi dibuka dicatat) | Wajib |
 | F7 | Menyambut aplikasi berbentuk game (DS01) | Preferensi sementara, perlu dikonfirmasi | **Latihan Bertingkat** (level 1–5) dengan bintang dan petunjuk bertahap. Tanpa animasi yang tidak berfungsi | Sebaiknya |
 | F8 | Kebutuhan penelitian | Data skor per indikator | **Tes Mathematical Literacy** (4 soal pada 01-SOAL-LATIHAN) dengan skor per tahap, penilaian guru, dan ekspor CSV | Wajib |
+| F9 | Rumus paling sulit; sulit memilih rumus yang benar (IL01, IL02) | Konsep belum terbentuk, siswa bergantung pada rumus | **Tiga fase RMT**: siswa menemukan KPK dan aturan faktorisasi sendiri lewat aktivitas bermediasi | Wajib |
+| F10 | Petunjuk berupa rumus membingungkan (EL01); memeriksa dengan bertanya ke guru (GL02) | Bantuan yang memberi jawaban tidak membangun kemandirian | **Mediasi "Bantu aku berpikir"**: tiga pertanyaan bertahap yang menuntun, tidak memberi jawaban | Wajib |
+| F11 | "Semua" terasa sulit (IL05) | Siswa belum menyadari cara berpikirnya | **Fungsi kognitif ditampilkan** di setiap langkah, **refleksi** dan **transendensi** di akhir aktivitas, data refleksi untuk guru | Wajib |
 
 ## 5. Kebutuhan Fungsional
 
@@ -87,6 +98,9 @@ untuk analisis penelitian.
 | F5 | Amati apakah siswa mulai memeriksa jawaban sendiri sebelum bertanya |
 | F6 | Catat seberapa sering siswa membuka catatan dan apakah siswa tetap dapat menyelesaikan soal sendiri |
 | F7 | Konfirmasi ulang ke siswa, lalu uji keterlibatan dan keterbacaan tampilan |
+| F9 | Bandingkan skor posttest siswa yang menyelesaikan Fase 2 dengan yang belum (kolom `aktivitas_fase2` di CSV) |
+| F10 | Bandingkan jumlah mediasi per soal dari level 1 ke level 5. Jumlah yang menurun menandakan kemandirian meningkat |
+| F11 | Analisis jawaban refleksi (tab Refleksi di dasbor guru) secara kualitatif |
 | F8 | Bandingkan skor pretest dan posttest per indikator |
 
 Tambahan: gunakan angket beban kognitif singkat (skala 1–9, Paas) setelah setiap sesi untuk mengukur beban yang

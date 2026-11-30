@@ -12,6 +12,19 @@
 | **Ringkasan kerja** | Langkah yang sudah selesai tampil sebagai baris ringkas ("✓ 8 = 2³") agar tidak perlu diingat |
 | **Pre-training** | Istilah (kelipatan, faktor, prima, KPK, FPB) dikenalkan dulu lewat diagnostik dan kartu istilah |
 
+### 1.1 Aturan tambahan dari pendekatan RMT
+
+| Prinsip RMT | Aturan antarmuka |
+|---|---|
+| Mediasi (bukan pemberian jawaban) | Tombol "🤔 Bantu aku berpikir" membuka 3 pertanyaan bertahap: tujuan → proses → contoh/alat psikologis |
+| Intensionalitas & makna | Setiap aktivitas dibuka dengan layar 🎯 Tujuan, 💡 Mengapa penting, 🧰 Alat berpikir |
+| Kesadaran fungsi kognitif | Chip 🧠 di bawah instruksi menyebut fungsi kognitif yang dilatih |
+| Transendensi | Layar penutup aktivitas: 🌉 "Di mana lagi cara berpikir ini berguna?" (boleh dilewati) |
+| Konsep dibangun, bukan diberikan | Pada Fase 2, istilah (kelipatan persekutuan, KPK) baru diberikan setelah siswa mengalaminya |
+
+Alur satu aktivitas RMT: **Pengantar** (tujuan, makna, alat) → **Langkah 1..n** dengan mediasi →
+**Penutup** (perasaan kompeten + transendensi).
+
 ## 2. Peta Layar
 
 ```
@@ -28,7 +41,7 @@
    │       contoh       petunjuk    4 soal   digital    indikator]
    │       visual       bertahap    per tahap
    │
-[Guru] ── Kelas ── Hasil Siswa ── Penilaian Teks ── Ekspor CSV
+[Guru] ── Kelas ── Hasil · RMT · Penilaian Teks · Refleksi ── Ekspor CSV
 ```
 
 ## 3. Rancangan Layar Utama (wireframe, lebar 360 px)

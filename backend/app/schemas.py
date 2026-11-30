@@ -34,7 +34,8 @@ class JawabTahap(BaseModel):
 
 
 class EntriLog(BaseModel):
-    jenis: Literal["petunjuk", "buka_catatan", "latihan", "diagnostik", "beban"]
+    # "petunjuk" = pertanyaan mediasi RMT; "rmt" = aktivitas RMT selesai; "refleksi" = refleksi/transendensi
+    jenis: Literal["petunjuk", "buka_catatan", "latihan", "diagnostik", "beban", "rmt", "refleksi"]
     data: dict[str, Any] = {}
 
 

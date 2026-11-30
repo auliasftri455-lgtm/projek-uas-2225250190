@@ -46,9 +46,21 @@ Setiap fase diakhiri dengan **kriteria selesai** yang dapat diperiksa. Fase dike
 diagnostik, belajar, latihan (salah → petunjuk → benar), tes lengkap 21 tahap sampai dikumpulkan (skor 23/24
 dengan satu kesalahan hitung yang disengaja), dan dasbor guru.
 
+## Fase 8 — Pendekatan RMT ✅
+- [x] Desain pendekatan → [06-PENDEKATAN-RMT.md](06-PENDEKATAN-RMT.md)
+- [x] Katalog fungsi kognitif (3 level) dan pembuat langkah aktivitas
+- [x] 11 aktivitas: Fase 1 (4), Fase 2 (4), Fase 3 (3) + latihan level 1–5 sebagai praktik Fase 3
+- [x] Mediasi "Bantu aku berpikir" (3 pertanyaan bertahap) menggantikan petunjuk
+- [x] Alat psikologis baru: tabel kelipatan, tabel pangkat, diagram Venn faktor prima
+- [x] Langkah "Buktikan" pada latihan level 2–3; refleksi & transendensi; Progres fungsi kognitif
+- [x] Dasbor guru: tab RMT dan Refleksi; kolom kemajuan RMT di CSV
+- [x] Uji otomatis: setiap langkah dapat diselesaikan dengan kuncinya; bilangan soal tes tidak bocor ke materi
+- [ ] Validasi isi aktivitas RMT oleh dosen pembimbing (kesesuaian istilah fungsi kognitif dan fase)
+
 ## Fase 7 — Uji Coba & Revisi
 - [ ] Uji keterbacaan dengan 1–3 siswa (termasuk S01 jika memungkinkan), dengan metode *think-aloud*
 - [ ] Konfirmasi ulang preferensi game (DS01)
+- [ ] Amati apakah mediasi bertanya membantu, atau justru menambah beban bagi siswa dengan prasyarat lemah
 - [ ] Angket beban kognitif (Paas, skala 1–9) dan pretest–posttest
 - [ ] Revisi berdasarkan temuan, lalu deploy ke hosting HTTPS
 
@@ -61,3 +73,5 @@ dengan satu kesalahan hitung yang disengaja), dan dasbor guru.
 | Koneksi siswa lemah | PWA offline + antrean sinkronisasi |
 | Fitur game justru menambah beban | Game hanya berupa level dan bintang, tanpa animasi hiasan, diuji ulang di Fase 7 |
 | Data hanya dari satu siswa | Fase 7 melibatkan lebih banyak siswa sebelum kesimpulan penelitian |
+| Penemuan (RMT) membebani memori kerja pemula (CLT) | Penemuan dipecah per langkah, mediasi tingkat 3 menyediakan contoh, Fase 1 menyiapkan prasyarat |
+| Latihan identik dengan soal tes mencemari posttest | Pasangan bilangan soal tes dilarang di materi; diperiksa uji otomatis |

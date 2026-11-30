@@ -12,6 +12,7 @@ literacy. Proyek UAS mahasiswa S1 Pendidikan Matematika. Baca dokumen `docs/` **
 3. `docs/03-DESAIN.md` — aturan antarmuka
 4. `docs/04-ARSITEKTUR.md` — struktur folder, API, dan model data
 5. `docs/05-ROADMAP.md` — fase yang sedang dikerjakan
+6. `docs/06-PENDEKATAN-RMT.md` — pendekatan pembelajaran RMT (fase, fungsi kognitif, mediasi)
 
 ## Bahasa & Teknologi
 
@@ -58,6 +59,14 @@ cd backend && ruff check .                    # lint Python (B008 dikecualikan u
     pola `.finally()` dan uji regresinya di `tests/api.test.js`.
 11. Penyimpanan lokal memakai `store.js` (localStorage per pengguna, aman bila penyimpanan diblokir). Data penelitian
     yang penting harus dikirim ke server.
+
+12. **Pendekatan RMT** (`frontend/js/rmt/`):
+    - setiap langkah wajib punya `fungsi` (id dari `rmt/fungsi.js`), 3 `mediasi` bertahap (tujuan → proses →
+      contoh/alat psikologis), dan `kunciContoh` yang lolos `periksa`; `tests/rmt.test.js` memeriksa semuanya;
+    - mediasi BERTANYA, tidak memberikan jawaban;
+    - pada Fase 2, istilah diberikan setelah siswa mengalami konsepnya;
+    - jangan memakai pasangan bilangan soal tes (8 & 12; 4, 6, 10; 18 & 24; 6 & 8) di materi atau latihan;
+    - aktivitas baru didaftarkan di `rmt/aktivitas.js`; berkas baru ditambahkan ke `CANGKANG` di `sw.js`.
 
 ## Gaya Kode
 

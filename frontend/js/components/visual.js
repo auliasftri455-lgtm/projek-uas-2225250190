@@ -53,6 +53,71 @@ export function garisWaktu(bilangan, batas = null, { satuan = '' } = {}) {
   );
 }
 
+/** Faktor prima beserta pengulangannya: 12 -> [2, 2, 3]. */
+export function uraiFaktor(n) {
+  return Object.entries(faktorisasi(n)).flatMap(([p, e]) => Array(e).fill(Number(p)));
+}
+
+/** Membagi faktor prima dua bilangan menjadi: hanya milik a, milik bersama, hanya milik b. */
+export function bagianVenn(a, b) {
+  const sisaB = uraiFaktor(b);
+  const kiri = [];
+  const tengah = [];
+  for (const p of uraiFaktor(a)) {
+    const i = sisaB.indexOf(p);
+    if (i >= 0) {
+      tengah.push(p);
+      sisaB.splice(i, 1);
+    } else kiri.push(p);
+  }
+  return { kiri, tengah, kanan: sisaB };
+}
+
+/**
+ * Diagram Venn faktor prima (alat psikologis untuk membedakan KPK dan FPB):
+ * bagian tengah = faktor bersama (hasil kalinya FPB), semua bagian = KPK.
+ */
+export function diagramVenn(a, b) {
+  const { kiri, tengah, kanan } = bagianVenn(a, b);
+  const tulis = (daftar, x) =>
+    (daftar.length ? daftar : ['–']).map((p, i, arr) =>
+      svg('text', { x, y: 104 + (i - (arr.length - 1) / 2) * 24, 'text-anchor': 'middle', 'font-size': 18, class: 'label' }, String(p)),
+    );
+  return svg(
+    'svg',
+    {
+      class: 'venn',
+      viewBox: '0 0 340 200',
+      role: 'img',
+      'aria-label': `Diagram Venn faktor prima. Hanya milik ${a}: ${kiri.join(', ') || 'tidak ada'}. Milik bersama: ${tengah.join(', ') || 'tidak ada'}. Hanya milik ${b}: ${kanan.join(', ') || 'tidak ada'}.`,
+    },
+    svg('circle', { cx: 130, cy: 106, r: 84, class: 'venn-a' }),
+    svg('circle', { cx: 210, cy: 106, r: 84, class: 'venn-b' }),
+    svg('text', { x: 82, y: 16, 'text-anchor': 'middle', 'font-size': 15, class: 'label' }, `Faktor ${a}`),
+    svg('text', { x: 258, y: 16, 'text-anchor': 'middle', 'font-size': 15, class: 'label' }, `Faktor ${b}`),
+    tulis(kiri, 88),
+    tulis(tengah, 170),
+    tulis(kanan, 252),
+  );
+}
+
+/** Tabel pangkat faktor prima (alat psikologis untuk menemukan aturan KPK). */
+export function tabelPangkat(bilangan) {
+  const f = bilangan.map((n) => faktorisasi(n));
+  const prima = [...new Set(f.flatMap((x) => Object.keys(x).map(Number)))].sort((a, b) => a - b);
+  return h(
+    'div',
+    { class: 'tabel-wadah kartu' },
+    h('table', { class: 'tabel-pangkat' },
+      h('thead', {},
+        h('tr', {}, h('th', { rowspan: 2 }, 'Bilangan'), h('th', { colspan: prima.length, class: 'tengah' }, 'Pangkat faktor prima')),
+        h('tr', {}, prima.map((p) => h('th', { class: 'tengah', 'aria-label': `pangkat ${p}` }, String(p)))),
+      ),
+      h('tbody', {}, bilangan.map((n, i) => h('tr', {}, h('th', { scope: 'row' }, String(n)), prima.map((p) => h('td', { class: 'angka tengah' }, String(f[i][p] || 0)))))),
+    ),
+  );
+}
+
 /**
  * Pohon faktor. interaktif = siswa mengetuk bilangan komposit untuk membaginya dengan
  * faktor prima terkecil. Bilangan prima berubah menjadi lingkaran hijau.

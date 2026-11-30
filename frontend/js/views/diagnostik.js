@@ -10,9 +10,9 @@ import { tulisSaya } from '../store.js';
 import { h, tombol } from '../ui.js';
 
 const SARAN = {
-  kelipatan: { teks: 'Pemahaman kelipatan perlu dikuatkan dulu. Mulai dari bagian "Apa itu kelipatan?".', href: '#/belajar/1', label: 'Belajar kelipatan' },
-  faktor: { teks: 'Faktor dan pembagi perlu dikuatkan. Pelajari bagian faktorisasi prima dengan pohon faktor.', href: '#/belajar/3', label: 'Belajar faktorisasi' },
-  prima: { teks: 'Bilangan prima perlu dikuatkan. Pelajari bagian pohon faktor: bilangan prima adalah ujung pohonnya.', href: '#/belajar/3', label: 'Belajar bilangan prima' },
+  kelipatan: { teks: 'Pemahaman kelipatan perlu dikuatkan dulu. Mulai dari Fase 1 RMT: membandingkan dua barisan kelipatan.', href: '#/belajar/1/1', label: 'Mulai Fase 1' },
+  faktor: { teks: 'Faktor dan pembagi perlu dikuatkan. Mulai dari Fase 1 RMT: mencari semua faktor secara sistematis.', href: '#/belajar/1/2', label: 'Latih mencari faktor' },
+  prima: { teks: 'Bilangan prima perlu dikuatkan. Mulai dari Fase 1 RMT: mengelompokkan bilangan prima.', href: '#/belajar/1/3', label: 'Latih bilangan prima' },
 };
 
 export async function viewDiagnostik() {
@@ -50,7 +50,7 @@ export async function viewDiagnostik() {
       if (ok) skor[b.kategori].benar += 1;
     }
     const lemah = Object.entries(skor).filter(([, s]) => s.benar < Math.ceil(s.total * 0.67)).map(([k]) => k);
-    const saran = lemah.length ? SARAN[lemah[0]] : { teks: 'Prasyaratmu sudah kuat. Kamu bisa langsung belajar cara mencari KPK.', href: '#/belajar/2', label: 'Mulai belajar KPK' };
+    const saran = lemah.length ? SARAN[lemah[0]] : { teks: 'Prasyaratmu sudah kuat. Kamu bisa langsung ke Fase 2 RMT: menemukan konsep KPK sendiri.', href: '#/belajar/2/1', label: 'Mulai Fase 2' };
     const hasil = { skor, lemah, saran, waktu: new Date().toISOString() };
     tulisSaya('diagnostik', hasil);
     catatLog('diagnostik', { skor, lemah });

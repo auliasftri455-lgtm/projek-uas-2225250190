@@ -1,12 +1,18 @@
 # KPK Langkah demi Langkah
 
-Aplikasi web pembelajaran **Kelipatan Persekutuan Terkecil (KPK)** untuk siswa SMP. Aplikasi ini dapat dibuka dari
+Aplikasi web pembelajaran **Kelipatan Persekutuan Terkecil (KPK)** untuk siswa SMP dengan pendekatan
+**Rigorous Mathematical Thinking (RMT)**. Aplikasi ini dapat dibuka dari
 browser smartphone maupun komputer. Tujuannya adalah **mengurangi beban kognitif** siswa agar kemampuan
 **mathematical literacy** (penalaran, merumuskan, menggunakan prosedur, menafsirkan hasil) berkembang.
 
 Dikembangkan oleh Aulia Safitri (S1 Pendidikan Matematika) berdasarkan analisis kebutuhan melalui wawancara siswa.
 
 ## Fitur Utama
+
+- **Pendekatan RMT tiga fase:** (1) asah cara berpikir, (2) temukan konsep KPK sendiri, (3) latih dan terapkan.
+- **Mediasi "🤔 Bantu aku berpikir":** tiga pertanyaan bertahap yang menuntun, tidak memberi jawaban.
+- **Alat psikologis:** tabel kelipatan, garis bilangan, pohon faktor, tabel pangkat, dan diagram Venn faktor prima.
+- **Fungsi kognitif RMT** ditampilkan di setiap langkah, dengan refleksi dan transendensi di akhir aktivitas.
 
 - **Langkah demi langkah:** satu langkah per layar, dengan ringkasan langkah yang sudah selesai.
 - **Diagnostik prasyarat:** kelipatan, faktor, dan bilangan prima.
@@ -31,6 +37,7 @@ Dikembangkan oleh Aulia Safitri (S1 Pendidikan Matematika) berdasarkan analisis 
 | 03 | [Desain UI/UX](docs/03-DESAIN.md) | Prinsip cognitive load, wireframe, warna, komponen |
 | 04 | [Arsitektur](docs/04-ARSITEKTUR.md) | Pembagian Python/JS, struktur folder, model data, API |
 | 05 | [Roadmap](docs/05-ROADMAP.md) | Fase pengerjaan dan kriteria selesai |
+| 06 | [Pendekatan RMT](docs/06-PENDEKATAN-RMT.md) | Tiga fase, fungsi kognitif, mediasi, alat psikologis, paduan RMT–CLT |
 | — | [CLAUDE.md](CLAUDE.md) | Aturan untuk asisten AI saat menulis kode |
 
 ## Menjalankan
@@ -40,7 +47,7 @@ Butuh **Python 3.11+**. Node 20+ hanya diperlukan untuk menjalankan uji JavaScri
 ```bash
 cd backend
 python -m venv .venv
-.venv\Scriptsctivate           # Windows  (Linux/Mac: source .venv/bin/activate)
+.venv\Scripts\activate           # Windows  (Linux/Mac: source .venv/bin/activate)
 pip install -e ".[dev]"
 uvicorn app.main:app --reload    # buka http://localhost:8000
 ```
@@ -60,12 +67,12 @@ Saat deploy ke HTTPS, set variabel lingkungan `KPK_COOKIE_SECURE=1`. Lokasi basi
 ## Uji
 
 ```bash
-cd backend && pytest                 # 67 uji: logika KPK, mesin penilaian, API
-cd frontend && node --test tests/    # 43 uji: logika KPK, pemeriksa langkah, antrean offline
+cd backend && pytest                 # 69 uji: logika KPK, mesin penilaian, API, data RMT
+cd frontend && node --test tests/    # 64 uji: logika KPK, pemeriksa, antrean offline, isi aktivitas RMT
 cd backend && ruff check .
 ```
 
 ## Status
 
-Fase 1–6 selesai (lihat [Roadmap](docs/05-ROADMAP.md)). Berikutnya: validasi instrumen oleh dosen/guru, uji di HP
-Android sungguhan, uji coba dengan siswa, lalu deploy.
+Fase 1–6 dan Fase 8 (RMT) selesai (lihat [Roadmap](docs/05-ROADMAP.md)). Berikutnya: validasi instrumen dan isi
+aktivitas RMT oleh dosen/guru, uji di HP Android sungguhan, uji coba dengan siswa, lalu deploy.

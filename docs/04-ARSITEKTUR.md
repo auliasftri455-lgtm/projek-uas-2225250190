@@ -67,11 +67,16 @@ projek-uas-aulia/
 │   │   ├── ui.js                 # pembuat elemen DOM (textContent, aman XSS)
 │   │   ├── kpk.js                # KEMBARAN core/kpk.py
 │   │   ├── pemeriksa.js          # pemeriksa langkah latihan (umpan balik letak kesalahan)
-│   │   ├── latihan-gen.js        # pembuat soal level 1–5
-│   │   ├── components/           # komponen.js, isian.js, visual.js, catatan.js
+│   │   ├── latihan-gen.js        # pembuat soal level 1–5 (Fase 3 RMT)
+│   │   ├── rmt/
+│   │   │   ├── fungsi.js         # katalog fungsi kognitif RMT (3 level)
+│   │   │   ├── langkah.js        # pembuat langkah: pilihan, angka, tabel, faktorisasi, refleksi, …
+│   │   │   └── aktivitas.js      # isi aktivitas Fase 1–3 (tujuan, makna, langkah, mediasi, transendensi)
+│   │   ├── components/           # komponen.js, isian.js, visual.js (garis, pohon, Venn, tabel pangkat),
+│   │   │                         # catatan.js, pemutar.js (pemutar langkah bersama)
 │   │   └── views/                # masuk, beranda, diagnostik, belajar, latihan, tes, catatan, progres, guru
 │   ├── assets/ikon.svg
-│   └── tests/                    # kpk.test.js, pemeriksa.test.js, api.test.js
+│   └── tests/                    # kpk.test.js, pemeriksa.test.js, api.test.js, rmt.test.js
 └── shared/
     ├── soal/soal_literasi.json · diagnostik.json · latihan.json
     └── test_vectors/kpk.json     # dibuat dari math.lcm/math.gcd Python
@@ -84,7 +89,7 @@ Kelas(id, kode_unik, nama, guru_id)
 Pengguna(id, peran[siswa|guru], nama_panggilan, kode_siswa, kelas_id, pin_hash?)
 SesiTes(id, siswa_id, jenis[pre|post], mulai, selesai)
 JawabanTahap(id, sesi_id, soal_no, tahap_no, isian_json, skor_otomatis?, skor_guru?, komentar_guru?, perlu_dinilai_guru)
-LogAktivitas(id, siswa_id, jenis[petunjuk|buka_catatan|latihan|diagnostik], data_json, waktu)
+LogAktivitas(id, siswa_id, jenis[petunjuk(=mediasi)|buka_catatan|latihan|diagnostik|beban|rmt|refleksi], data_json, waktu)
 ```
 
 Skor akhir per tahap = `skor_guru` jika ada, jika tidak `skor_otomatis`. Skor indikator = jumlah skor tahap soal
@@ -144,7 +149,8 @@ dan opsi saja.
 | `POST /api/log` | Batch log aktivitas (petunjuk, catatan) |
 | `GET /api/guru/kelas/{id}/hasil` | Rekap skor per indikator |
 | `PATCH /api/guru/jawaban/{id}` | `{skor_guru, komentar}` |
-| `GET /api/guru/kelas/{id}/ekspor.csv` | CSV untuk penelitian |
+| `GET /api/guru/kelas/{id}/refleksi` | Jawaban refleksi & transendensi siswa (data kualitatif RMT) |
+| `GET /api/guru/kelas/{id}/ekspor.csv` | CSV untuk penelitian (skor, mediasi, kemajuan RMT sampai tes dikumpulkan) |
 
 Autentikasi: token acak di cookie `HttpOnly`. Siswa cukup kode kelas + nama panggilan (nama yang sama di kelas yang sama = siswa yang sama, agar bisa melanjutkan dari HP lain). Guru memakai nama pengguna + PIN (di-hash PBKDF2). Endpoint lain: `GET /api/saya`, `POST /api/keluar`, `GET /api/tes/riwayat`, `GET /api/guru/kelas/{id}/penilaian`.
 

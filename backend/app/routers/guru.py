@@ -13,8 +13,8 @@ from sqlalchemy.orm import Session
 from ..auth import guru_saat_ini
 from ..core import bank_soal
 from ..db import get_db
-from ..layanan import hitung_log, rekap_sesi
-from ..models import JawabanTahap, Kelas, Pengguna, SesiTes
+from ..layanan import hitung_log, hitung_rmt, rekap_sesi
+from ..models import JawabanTahap, Kelas, LogAktivitas, Pengguna, SesiTes
 from ..schemas import BuatKelas, NilaiGuru
 
 router = APIRouter(prefix="/api/guru", tags=["guru"])
@@ -73,7 +73,13 @@ def hasil_kelas(kelas_id: int, guru: Pengguna = Depends(guru_saat_ini), db: Sess
         "kelas": {"id": kelas.id, "kode": kelas.kode, "nama": kelas.nama},
         "indikator": bank_soal.INDIKATOR,
         "siswa": [
-            {"kode_siswa": p.kode_siswa, "nama": p.nama, "sesi": sesi_per_siswa.get(p.id, [])} for p in siswa
+            {
+                "kode_siswa": p.kode_siswa,
+                "nama": p.nama,
+                "sesi": sesi_per_siswa.get(p.id, []),
+                "rmt": hitung_rmt(db, p.id),
+            }
+            for p in siswa
         ],
     }
 
@@ -118,6 +124,40 @@ def antrean_penilaian(
     return hasil
 
 
+@router.get("/kelas/{kelas_id}/refleksi")
+def refleksi_kelas(
+    kelas_id: int, guru: Pengguna = Depends(guru_saat_ini), db: Session = Depends(get_db)
+) -> list[dict]:
+    """Jawaban refleksi dan transendensi siswa (data kualitatif RMT), terbaru lebih dulu."""
+    kelas = _kelas_milik(db, kelas_id, guru)
+    baris = db.execute(
+        select(LogAktivitas, Pengguna)
+        .join(Pengguna, LogAktivitas.siswa_id == Pengguna.id)
+        .where(Pengguna.kelas_id == kelas.id, LogAktivitas.jenis == "refleksi")
+        .order_by(LogAktivitas.waktu.desc(), LogAktivitas.id.desc())
+        .limit(500)
+    ).all()
+    hasil = []
+    for log, siswa in baris:
+        try:
+            data = json.loads(log.data_json)
+        except ValueError:
+            continue
+        if not isinstance(data, dict):
+            continue
+        jawaban = data.get("jawaban")
+        hasil.append({
+            "kode_siswa": siswa.kode_siswa,
+            "nama": siswa.nama,
+            "aktivitas": str(data.get("aktivitas", "")),
+            "jenis": str(data.get("jenis", "")),
+            "pertanyaan": str(data.get("pertanyaan", "")),
+            "jawaban": jawaban if isinstance(jawaban, (list, str)) else [],
+            "waktu": log.waktu.isoformat(timespec="minutes"),
+        })
+    return hasil
+
+
 @router.patch("/jawaban/{jawaban_id}")
 def nilai_jawaban(
     jawaban_id: int, data: NilaiGuru, guru: Pengguna = Depends(guru_saat_ini), db: Session = Depends(get_db)
@@ -144,16 +184,20 @@ def ekspor_csv(kelas_id: int, guru: Pengguna = Depends(guru_saat_ini), db: Sessi
     w = csv.writer(buf)
     w.writerow([
         "kode_siswa", "sesi", "skor_MR", "skor_FS", "skor_EM", "skor_IE", "total",
-        "waktu_pengerjaan_menit", "jumlah_petunjuk", "jumlah_buka_catatan", "menunggu_penilaian_guru",
+        "waktu_pengerjaan_menit", "jumlah_mediasi", "jumlah_buka_catatan", "menunggu_penilaian_guru",
+        # Kemajuan RMT sampai tes dikumpulkan (untuk melihat dosis perlakuan sebelum pretest/posttest)
+        "aktivitas_fase1", "aktivitas_fase2", "aktivitas_fase3", "soal_latihan", "jumlah_refleksi",
     ])
     for s in _sesi_kelas(db, kelas):
         if not s.selesai:
             continue
         r = rekap_sesi(s)
         log = hitung_log(db, s)
+        rmt = hitung_rmt(db, s.siswa_id, s.selesai)
         w.writerow([
             s.siswa.kode_siswa, s.jenis, r["skor"]["MR"], r["skor"]["FS"], r["skor"]["EM"], r["skor"]["IE"],
             r["total"], r["durasi_menit"], log["petunjuk"], log["buka_catatan"], r["menunggu_guru"],
+            rmt["fase1"], rmt["fase2"], rmt["fase3"], rmt["latihan"], rmt["refleksi"],
         ])
     nama_file = f"hasil_{kelas.kode}.csv"
     return StreamingResponse(

@@ -48,3 +48,18 @@ test('centang', () => {
   assert.match(periksaCentang([0, 1, 2], [0, 1]).pesan, /tidak diperlukan/);
   assert.match(periksaCentang([0], [0, 1]).pesan, /belum dicentang/);
 });
+
+test('periksa himpunan, tabel kelipatan, waktu, angka', async () => {
+  const { periksaHimpunan, periksaTabelKelipatan, periksaWaktu, periksaAngka } = await import('../js/pemeriksa.js');
+  assert.ok(periksaHimpunan('24, 1, 2,3 4 6 8 12', [1, 2, 3, 4, 6, 8, 12, 24], { nama: 'faktor' }).benar);
+  assert.match(periksaHimpunan('1, 2, 5', [1, 2, 3], { nama: 'faktor' }).pesan, /5 tidak termasuk faktor/);
+  assert.match(periksaHimpunan('1, 2', [1, 2, 3], { nama: 'faktor' }).pesan, /masih ada 1 faktor/);
+  const tabel = { 6: ['6', '12', '18'], 9: ['9', '18', '27'] };
+  assert.ok(periksaTabelKelipatan([6, 9], tabel, 3).benar);
+  assert.match(periksaTabelKelipatan([6, 9], { ...tabel, 9: ['9', '', '27'] }, 3).pesan, /Kotak ke-2 pada baris ×9 masih kosong/);
+  assert.match(periksaTabelKelipatan([6, 9], { ...tabel, 6: ['6', '13', '18'] }, 3).pesan, /13 tidak habis dibagi 6/);
+  assert.ok(periksaWaktu('18:00', '18.00').benar);
+  assert.equal(periksaWaktu('6.00', '18.00').benar, false);
+  assert.ok(periksaAngka('45', 45).benar);
+  assert.equal(periksaAngka('x', 45).benar, false);
+});
