@@ -136,17 +136,17 @@ function tabelRmt(data) {
           h('th', { class: 'angka', title: 'Fase 1: Pengembangan kognitif' }, 'Fase 1'),
           h('th', { class: 'angka', title: 'Fase 2: Pengembangan konten sebagai proses' }, 'Fase 2'),
           h('th', { class: 'angka', title: 'Fase 3: Praktik konstruksi kognitif konseptual' }, 'Fase 3'),
-          h('th', { class: 'angka' }, 'Soal latihan'), h('th', { class: 'angka' }, 'Refleksi'),
+          h('th', { class: 'angka' }, 'Soal latihan'), h('th', { class: 'angka' }, 'Refleksi'), h('th', { class: 'angka' }, 'Tanya AI'),
         )),
         h('tbody', {}, data.siswa.length
           ? data.siswa.map((s) => h('tr', {},
               h('td', {}, s.kode_siswa), h('td', {}, s.nama),
               sel(s.rmt.fase1, JUMLAH_AKTIVITAS[1]), sel(s.rmt.fase2, JUMLAH_AKTIVITAS[2]), sel(s.rmt.fase3, JUMLAH_AKTIVITAS[3]),
-              sel(s.rmt.latihan), sel(s.rmt.refleksi)))
-          : h('tr', {}, h('td', { colspan: 7, class: 'muted' }, 'Belum ada siswa.'))),
+              sel(s.rmt.latihan), sel(s.rmt.refleksi), sel(s.rmt.asisten ?? 0)))
+          : h('tr', {}, h('td', { colspan: 8, class: 'muted' }, 'Belum ada siswa.'))),
       ),
     ),
-    h('p', { class: 'kecil muted' }, 'Fase = banyak aktivitas RMT yang sudah diselesaikan. Soal latihan = soal Fase 3 yang diselesaikan. Refleksi = jawaban refleksi dan transendensi yang diisi.'),
+    h('p', { class: 'kecil muted' }, 'Fase = banyak aktivitas RMT yang sudah diselesaikan. Soal latihan = soal Fase 3 yang diselesaikan. Refleksi = jawaban refleksi dan transendensi yang diisi. Tanya AI = banyak pertanyaan ke asisten belajar.'),
   );
 }
 

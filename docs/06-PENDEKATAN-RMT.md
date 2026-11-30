@@ -75,6 +75,13 @@ Katalog lengkap ada di `frontend/js/rmt/fungsi.js`.
 
 Mediasi **bertanya, tidak memberi jawaban**. Umpan balik salah tetap menunjuk *letak* kesalahan.
 
+**Asisten belajar AI (🤖 Tanya asisten)** memperluas mediasi ini untuk pertanyaan bebas siswa. Instruksi sistemnya
+(`backend/app/core/asisten.py`) menerapkan kriteria MLE yang sama: satu pertanyaan penuntun per giliran, tidak
+memberi jawaban akhir, mengajak siswa memeriksa jawabannya sendiri, contoh memakai bilangan lain, dan semangat
+singkat bila siswa putus asa. Asisten **tidak tersedia selama tes**, sehingga skor tes tetap mengukur kemampuan
+siswa sendiri. Pemakaiannya dicatat (kolom `jumlah_tanya_ai` di CSV) agar dapat dianalisis sebagai bagian
+perlakuan.
+
 ## 5. Alat Psikologis
 
 | Alat | Komponen | Dipakai untuk |
@@ -118,6 +125,7 @@ Untuk mencegah kontaminasi posttest, aktivitas dan latihan **tidak memakai pasan
 | Jumlah pertanyaan mediasi yang dibuka | log `petunjuk` (nama lama, berarti mediasi) | CSV `jumlah_mediasi` (selama tes) |
 | Jawaban refleksi & transendensi | log `refleksi` | Dasbor guru (tab Refleksi), sebagai data kualitatif |
 | Beban kognitif yang dirasakan | log `beban` (skala Paas 1–9) | Basis data |
+| Pertanyaan ke asisten AI | log `asisten` (tanpa isi percakapan) | Dasbor guru (tab RMT), CSV `jumlah_tanya_ai` |
 
 Kolom kemajuan RMT di CSV dihitung **sampai saat tes itu dikumpulkan**, sehingga dosis perlakuan sebelum pretest
 dan sebelum posttest dapat dibandingkan.

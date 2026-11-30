@@ -13,6 +13,8 @@ Dikembangkan oleh Aulia Safitri (S1 Pendidikan Matematika) berdasarkan analisis 
 - **Mediasi "🤔 Bantu aku berpikir":** tiga pertanyaan bertahap yang menuntun, tidak memberi jawaban.
 - **Alat psikologis:** tabel kelipatan, garis bilangan, pohon faktor, tabel pangkat, dan diagram Venn faktor prima.
 - **Fungsi kognitif RMT** ditampilkan di setiap langkah, dengan refleksi dan transendensi di akhir aktivitas.
+- **Asisten belajar AI (Gemini)** yang berperan sebagai mediator: bertanya balik, tidak memberi jawaban,
+  hanya membahas matematika, dan **tidak tersedia selama tes**.
 
 - **Langkah demi langkah:** satu langkah per layar, dengan ringkasan langkah yang sudah selesai.
 - **Diagnostik prasyarat:** kelipatan, faktor, dan bilangan prima.
@@ -52,6 +54,15 @@ pip install -e ".[dev]"
 uvicorn app.main:app --reload    # buka http://localhost:8000
 ```
 
+### Mengaktifkan asisten belajar AI (opsional)
+
+1. Salin `backend/.env.example` menjadi `backend/.env`.
+2. Isi `GEMINI_API_KEY=` dengan kunci Gemini API Anda.
+3. Jalankan ulang server. Tanpa kunci, aplikasi tetap berjalan, tetapi tombol asisten tidak tampil.
+
+> **Jangan pernah meng-commit `backend/.env`.** Berkas itu sudah ada di `.gitignore`. Saat deploy, isi
+> `GEMINI_API_KEY` lewat pengaturan *environment variables* di layanan hosting, bukan lewat berkas.
+
 Langkah pertama di aplikasi:
 1. Buka tab **Guru** → "Belum punya akun? Daftar" → buat akun (nama pengguna + PIN).
 2. Buat kelas. Aplikasi memberi **kode kelas** 6 huruf.
@@ -67,7 +78,7 @@ Saat deploy ke HTTPS, set variabel lingkungan `KPK_COOKIE_SECURE=1`. Lokasi basi
 ## Uji
 
 ```bash
-cd backend && pytest                 # 69 uji: logika KPK, mesin penilaian, API, data RMT
+cd backend && pytest                 # 78 uji: logika KPK, mesin penilaian, API, data RMT, asisten AI
 cd frontend && node --test tests/    # 64 uji: logika KPK, pemeriksa, antrean offline, isi aktivitas RMT
 cd backend && ruff check .
 ```

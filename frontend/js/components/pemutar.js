@@ -4,6 +4,7 @@
 import { catatLog } from '../api.js';
 import { bacaSaya, tulisSaya } from '../store.js';
 import { h, tombol } from '../ui.js';
+import { tombolAsisten } from './asisten.js';
 import { bukaPanelCatatan } from './catatan.js';
 import { chipFungsi, kartuSoal, pitaUmpanBalik, posisiLangkah, ringkasanLangkah, tombolMediasi } from './komponen.js';
 
@@ -68,7 +69,12 @@ export function mainkanLangkah({ wadah, langkah, kartu, posisi, asal, dataLog = 
       isian.el,
       med.daftar,
       pita.el,
-      h('div', { class: 'baris-tombol' }, med.tombol, tombol('📒 Catatan', () => bukaPanelCatatan(asal), { varian: 'kecil' })),
+      h('div', { class: 'baris-tombol' },
+        med.tombol,
+        tombol('📒 Catatan', () => bukaPanelCatatan(asal), { varian: 'kecil' }),
+        // Setiap pertanyaan ke asisten AI dihitung sebagai satu bantuan mediasi (mempengaruhi bintang).
+        tombolAsisten(() => ({ halaman: asal, soal: kartu?.teks || '', instruksi: lk.instruksi }), () => (mediasi += 1)),
+      ),
       h('div', { style: { marginTop: '16px' } }, aksi),
     );
     window.scrollTo(0, 0);

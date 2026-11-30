@@ -57,6 +57,15 @@ dengan satu kesalahan hitung yang disengaja), dan dasbor guru.
 - [x] Uji otomatis: setiap langkah dapat diselesaikan dengan kuncinya; bilangan soal tes tidak bocor ke materi
 - [ ] Validasi isi aktivitas RMT oleh dosen pembimbing (kesesuaian istilah fungsi kognitif dan fase)
 
+## Fase 9 — Asisten Belajar AI ✅
+- [x] Klien Gemini API di server, kunci di `backend/.env` (diabaikan git), model cadangan otomatis
+- [x] Instruksi sistem mediator RMT; diuji dengan kunci sungguhan (menolak memberi jawaban, menuntun, kembali ke topik)
+- [x] Ditolak selama tes (423), batas per jam/hari (429), hanya siswa, nama siswa tidak dikirim
+- [x] Panel obrolan di layar langkah (aktivitas & latihan) dan kartu di beranda
+- [x] Data pemakaian di dasbor guru dan CSV; 9 uji otomatis tanpa jaringan
+- [ ] Batasi kunci di Google Cloud Console (hanya Generative Language API) dan pasang kuota/anggaran
+- [ ] Uji coba dengan siswa: apakah asisten membantu, atau dipakai untuk mencari jalan pintas
+
 ## Fase 7 — Uji Coba & Revisi
 - [ ] Uji keterbacaan dengan 1–3 siswa (termasuk S01 jika memungkinkan), dengan metode *think-aloud*
 - [ ] Konfirmasi ulang preferensi game (DS01)

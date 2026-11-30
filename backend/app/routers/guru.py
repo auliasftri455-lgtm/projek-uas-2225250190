@@ -186,7 +186,7 @@ def ekspor_csv(kelas_id: int, guru: Pengguna = Depends(guru_saat_ini), db: Sessi
         "kode_siswa", "sesi", "skor_MR", "skor_FS", "skor_EM", "skor_IE", "total",
         "waktu_pengerjaan_menit", "jumlah_mediasi", "jumlah_buka_catatan", "menunggu_penilaian_guru",
         # Kemajuan RMT sampai tes dikumpulkan (untuk melihat dosis perlakuan sebelum pretest/posttest)
-        "aktivitas_fase1", "aktivitas_fase2", "aktivitas_fase3", "soal_latihan", "jumlah_refleksi",
+        "aktivitas_fase1", "aktivitas_fase2", "aktivitas_fase3", "soal_latihan", "jumlah_refleksi", "jumlah_tanya_ai",
     ])
     for s in _sesi_kelas(db, kelas):
         if not s.selesai:
@@ -197,7 +197,7 @@ def ekspor_csv(kelas_id: int, guru: Pengguna = Depends(guru_saat_ini), db: Sessi
         w.writerow([
             s.siswa.kode_siswa, s.jenis, r["skor"]["MR"], r["skor"]["FS"], r["skor"]["EM"], r["skor"]["IE"],
             r["total"], r["durasi_menit"], log["petunjuk"], log["buka_catatan"], r["menunggu_guru"],
-            rmt["fase1"], rmt["fase2"], rmt["fase3"], rmt["latihan"], rmt["refleksi"],
+            rmt["fase1"], rmt["fase2"], rmt["fase3"], rmt["latihan"], rmt["refleksi"], rmt["asisten"],
         ])
     nama_file = f"hasil_{kelas.kode}.csv"
     return StreamingResponse(

@@ -82,6 +82,6 @@ class LogAktivitas(Base):
     __tablename__ = "log_aktivitas"
     id: Mapped[int] = mapped_column(primary_key=True)
     siswa_id: Mapped[int] = mapped_column(ForeignKey("pengguna.id"), index=True)
-    jenis: Mapped[str] = mapped_column(String(20))  # petunjuk(=mediasi) | buka_catatan | latihan | diagnostik | beban | rmt | refleksi
+    jenis: Mapped[str] = mapped_column(String(20))  # petunjuk(=mediasi) | buka_catatan | latihan | diagnostik | beban | rmt | refleksi | asisten
     data_json: Mapped[str] = mapped_column(Text, default="{}")
     waktu: Mapped[datetime] = mapped_column(default=sekarang)

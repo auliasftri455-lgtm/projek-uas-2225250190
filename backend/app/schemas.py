@@ -50,3 +50,20 @@ class BuatKelas(BaseModel):
 class NilaiGuru(BaseModel):
     skor_guru: int | None = Field(default=None, ge=0, le=2)
     komentar: str | None = Field(default=None, max_length=500)
+
+
+class PesanRiwayat(BaseModel):
+    peran: Literal["siswa", "asisten"]
+    teks: str = Field(max_length=1500)
+
+
+class KonteksAsisten(BaseModel):
+    halaman: str = Field(default="", max_length=60)
+    soal: str = Field(default="", max_length=1200)
+    instruksi: str = Field(default="", max_length=400)
+
+
+class TanyaAsisten(BaseModel):
+    pesan: str = Field(min_length=1, max_length=500)
+    riwayat: list[PesanRiwayat] = Field(default=[], max_length=12)
+    konteks: KonteksAsisten = KonteksAsisten()

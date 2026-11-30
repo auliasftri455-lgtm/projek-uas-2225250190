@@ -6,3 +6,8 @@ backend/data.db
 .pytest_cache/
 .ruff_cache/
 node_modules/
+
+# Rahasia (kunci API) — JANGAN di-commit
+.env
+*.env
+!.env.example

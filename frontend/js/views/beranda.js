@@ -2,6 +2,7 @@ import { api, jumlahAntrean, kirimAntrean } from '../api.js';
 import { atur, pergi } from '../layout.js';
 import { baca, bacaSaya, hapus } from '../store.js';
 import { FASE, JUMLAH_AKTIVITAS } from '../rmt/aktivitas.js';
+import { asistenAktif, bukaPanelAsisten } from '../components/asisten.js';
 import { h } from '../ui.js';
 import { aktivitasBerikutnya, ringkasProgresRmt } from './belajar.js';
 
@@ -31,6 +32,12 @@ export function viewBeranda() {
   const lanjut = aktivitasBerikutnya();
   const antre = jumlahAntrean();
 
+  // Kartu asisten AI hanya tampil bila server mengaktifkannya (kunci API terpasang).
+  const kartuAsisten = h('button', { type: 'button', class: 'kartu kartu-menu kartu-tombol', hidden: true, onclick: () => bukaPanelAsisten({ halaman: 'beranda' }) },
+    h('span', { class: 'ikon', 'aria-hidden': 'true' }, '🤖'),
+    h('div', {}, h('h3', {}, 'Asisten belajar'), h('p', {}, 'Tanya soal KPK. Asisten menuntunmu berpikir, tidak memberi jawaban.')));
+  asistenAktif().then((aktif) => (kartuAsisten.hidden = !aktif));
+
   let saran = null;
   if (!diag) {
     saran = h('a', { class: 'kartu kartu-menu', href: '#/diagnostik', style: { borderColor: 'var(--primary)' } },
@@ -52,6 +59,7 @@ export function viewBeranda() {
     menu('#/belajar', '📖', 'Belajar dengan RMT', `Fase 1: ${rmt[1]}/${JUMLAH_AKTIVITAS[1]} · Fase 2: ${rmt[2]}/${JUMLAH_AKTIVITAS[2]} · Fase 3: ${rmt[3]}/${JUMLAH_AKTIVITAS[3]} aktivitas`),
     menu('#/latihan', '🎯', 'Latihan bertingkat', 'Level 1–5, dengan pertanyaan bantuan berpikir.'),
     menu('#/tes', '📝', 'Tes kemampuan', '4 soal cerita, dikerjakan per langkah.'),
+    kartuAsisten,
     menu('#/catatan', '📒', 'Catatan', 'Ringkasan cara KPK dan catatanmu.'),
     menu('#/progres', '📊', 'Progresku', 'Bintang latihan dan hasil tes.'),
   );

@@ -68,6 +68,13 @@ cd backend && ruff check .                    # lint Python (B008 dikecualikan u
     - jangan memakai pasangan bilangan soal tes (8 & 12; 4, 6, 10; 18 & 24; 6 & 8) di materi atau latihan;
     - aktivitas baru didaftarkan di `rmt/aktivitas.js`; berkas baru ditambahkan ke `CANGKANG` di `sw.js`.
 
+13. **Asisten AI** (`backend/app/core/asisten.py`, `routers/asisten.py`, `frontend/js/components/asisten.js`):
+    - kunci API HANYA di `backend/.env` / environment variable. Jangan menulisnya di kode, dokumen, uji, atau commit;
+    - asisten tidak boleh dipasang di layar tes, dan server wajib menolak (423) selama tes berlangsung;
+    - jangan mengirim nama/kode siswa ke penyedia AI, dan jangan menyimpan isi percakapan di server;
+    - uji tidak boleh memanggil jaringan: pakai `asisten_klien` tiruan di `create_app`;
+    - perubahan instruksi sistem harus tetap menjaga peran mediator (tidak memberi jawaban akhir).
+
 ## Gaya Kode
 
 - Python: fungsi kecil dan murni di `core/`, router tipis. Format dengan ruff.

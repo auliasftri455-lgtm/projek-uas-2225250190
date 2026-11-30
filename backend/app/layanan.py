@@ -70,20 +70,23 @@ def hitung_rmt(db: Session, siswa_id: int, sampai: datetime | None = None) -> di
     """Kemajuan belajar RMT seorang siswa (sampai waktu tertentu, misalnya saat tes dikumpulkan).
 
     fase1..fase3 = banyak aktivitas RMT berbeda yang diselesaikan per fase,
-    latihan = banyak soal latihan yang diselesaikan, refleksi = banyak refleksi/transendensi yang diisi.
+    latihan = banyak soal latihan yang diselesaikan, refleksi = banyak refleksi/transendensi yang diisi,
+    asisten = banyak pertanyaan ke asisten AI.
     """
     q = select(LogAktivitas.jenis, LogAktivitas.data_json).where(
-        LogAktivitas.siswa_id == siswa_id, LogAktivitas.jenis.in_(("rmt", "latihan", "refleksi"))
+        LogAktivitas.siswa_id == siswa_id, LogAktivitas.jenis.in_(("rmt", "latihan", "refleksi", "asisten"))
     )
     if sampai is not None:
         q = q.where(LogAktivitas.waktu <= sampai)
     aktivitas: dict[int, set[str]] = {1: set(), 2: set(), 3: set()}
-    latihan = refleksi = 0
+    latihan = refleksi = asisten = 0
     for jenis, data_json in db.execute(q).all():
         if jenis == "latihan":
             latihan += 1
         elif jenis == "refleksi":
             refleksi += 1
+        elif jenis == "asisten":
+            asisten += 1
         else:
             try:
                 data = json.loads(data_json)
@@ -98,4 +101,5 @@ def hitung_rmt(db: Session, siswa_id: int, sampai: datetime | None = None) -> di
         "fase3": len(aktivitas[3]),
         "latihan": latihan,
         "refleksi": refleksi,
+        "asisten": asisten,
     }
