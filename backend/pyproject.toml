@@ -13,6 +13,8 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "httpx>=0.27", "ruff>=0.4"]
+# Hosting yang hanya mendukung WSGI (misalnya PythonAnywhere): lihat docs/07-DEPLOY-PYTHONANYWHERE.md
+pythonanywhere = ["a2wsgi>=1.10"]
 
 [build-system]
 requires = ["setuptools>=68"]

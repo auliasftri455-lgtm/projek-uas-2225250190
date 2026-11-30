@@ -66,6 +66,11 @@ dengan satu kesalahan hitung yang disengaja), dan dasbor guru.
 - [ ] Batasi kunci di Google Cloud Console (hanya Generative Language API) dan pasang kuota/anggaran
 - [ ] Uji coba dengan siswa: apakah asisten membantu, atau dipakai untuk mencari jalan pintas
 
+## Fase 10 — Hosting
+- [x] Titik masuk WSGI (`backend/app/wsgi.py`, a2wsgi) dan skrip `backend/cek_asisten.py`; diuji lewat server WSGI
+- [x] Panduan → [07-DEPLOY-PYTHONANYWHERE.md](07-DEPLOY-PYTHONANYWHERE.md)
+- [ ] Pasang di PythonAnywhere dan jalankan `cek_asisten.py` di sana
+
 ## Fase 7 — Uji Coba & Revisi
 - [ ] Uji keterbacaan dengan 1–3 siswa (termasuk S01 jika memungkinkan), dengan metode *think-aloud*
 - [ ] Konfirmasi ulang preferensi game (DS01)

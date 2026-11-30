@@ -40,6 +40,7 @@ Dikembangkan oleh Aulia Safitri (S1 Pendidikan Matematika) berdasarkan analisis 
 | 04 | [Arsitektur](docs/04-ARSITEKTUR.md) | Pembagian Python/JS, struktur folder, model data, API |
 | 05 | [Roadmap](docs/05-ROADMAP.md) | Fase pengerjaan dan kriteria selesai |
 | 06 | [Pendekatan RMT](docs/06-PENDEKATAN-RMT.md) | Tiga fase, fungsi kognitif, mediasi, alat psikologis, paduan RMT–CLT |
+| 07 | [Memasang di PythonAnywhere](docs/07-DEPLOY-PYTHONANYWHERE.md) | Panduan langkah demi langkah agar siswa bisa mengakses dari mana saja |
 | — | [CLAUDE.md](CLAUDE.md) | Aturan untuk asisten AI saat menulis kode |
 
 ## Menjalankan
@@ -78,7 +79,7 @@ Saat deploy ke HTTPS, set variabel lingkungan `KPK_COOKIE_SECURE=1`. Lokasi basi
 ## Uji
 
 ```bash
-cd backend && pytest                 # 78 uji: logika KPK, mesin penilaian, API, data RMT, asisten AI
+cd backend && pytest                 # 79 uji: logika KPK, mesin penilaian, API, data RMT, asisten AI
 cd frontend && node --test tests/    # 64 uji: logika KPK, pemeriksa, antrean offline, isi aktivitas RMT
 cd backend && ruff check .
 ```
