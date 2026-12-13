@@ -46,7 +46,7 @@ projek-uas-aulia/
 │   │   ├── db.py · models.py · schemas.py
 │   │   ├── auth.py               # cookie token, hash PIN, dependensi siswa/guru
 │   │   ├── layanan.py            # menilai sesi, rekap skor, hitung log
-│   │   ├── .env                  # RAHASIA: GEMINI_API_KEY (diabaikan git; contoh di .env.example)
+│   │   ├── .env                  # RAHASIA: DEEPSEEK_API_KEY dst. (diabaikan git; contoh di .env.example)
 │   │   ├── routers/
 │   │   │   ├── masuk.py          # masuk siswa/guru, daftar guru, saya, keluar
 │   │   │   ├── soal.py           # soal tes (tanpa kunci), diagnostik, latihan
@@ -57,7 +57,7 @@ projek-uas-aulia/
 │   │       ├── kpk.py            # faktorisasi, kpk, fpb, daftar_kelipatan
 │   │       ├── penilaian.py      # mesin skor per tahap + error carried forward
 │   │       ├── bank_soal.py      # memuat & memvalidasi JSON soal
-│   │       └── asisten.py        # instruksi sistem mediator RMT + klien Gemini API
+│   │       └── asisten.py        # rencana bimbingan (ML + cognitive load + RMT) + klien DeepSeek/Gemini
 │   └── tests/                    # test_kpk.py, test_penilaian.py, test_api.py
 ├── frontend/                     # JavaScript (ES Modules, tanpa build)
 │   ├── index.html · manifest.webmanifest · sw.js · package.json
@@ -152,8 +152,8 @@ dan opsi saja.
 | `POST /api/log` | Batch log aktivitas (petunjuk, catatan) |
 | `GET /api/guru/kelas/{id}/hasil` | Rekap skor per indikator |
 | `PATCH /api/guru/jawaban/{id}` | `{skor_guru, komentar}` |
-| `GET /api/asisten/status` | `{aktif}`: apakah kunci Gemini terpasang |
-| `POST /api/asisten/tanya` | `{pesan, riwayat, konteks}` → `{jawaban}`. Hanya siswa; 423 bila tes sedang berlangsung; 429 bila melewati batas |
+| `GET /api/asisten/status` | `{aktif, penyedia}`: apakah ada kunci AI yang terpasang |
+| `POST /api/asisten/tanya` | `{pesan, riwayat, konteks}` → `{jawaban, bimbingan}`. `konteks` memuat fase RMT, fungsi kognitif, langkah, jumlah salah/mediasi, dan jenis kesulitan. Hanya siswa; 423 bila tes sedang berlangsung; 429 bila melewati batas |
 | `GET /api/guru/kelas/{id}/refleksi` | Jawaban refleksi & transendensi siswa (data kualitatif RMT) |
 | `GET /api/guru/kelas/{id}/ekspor.csv` | CSV untuk penelitian (skor, mediasi, kemajuan RMT sampai tes dikumpulkan) |
 
@@ -163,13 +163,13 @@ Autentikasi: token acak di cookie `HttpOnly`. Siswa cukup kode kelas + nama pang
 
 | Aspek | Keputusan |
 |---|---|
-| Penyedia | Gemini API (`generativelanguage.googleapis.com`), dipanggil dari Python dengan `httpx` |
-| Kunci | `GEMINI_API_KEY` di `backend/.env` atau environment variable hosting. Hanya dibaca server, dikirim lewat header `x-goog-api-key`, tidak pernah ke peramban |
-| Model | `GEMINI_MODEL` (daftar dipisah koma). Model berikutnya dipakai otomatis bila model sebelumnya sibuk (429/5xx) |
-| Peran | Instruksi sistem membuat asisten menjadi **mediator RMT**: satu pertanyaan penuntun per giliran, tidak memberi jawaban akhir, contoh memakai bilangan lain, hanya matematika |
+| Penyedia | **DeepSeek** (`api.deepseek.com/chat/completions`, model `deepseek-flash`, mode berpikir dimatikan agar cepat) sebagai utama; Gemini opsional sebagai cadangan. Urutan diatur `AI_PENYEDIA` |
+| Kunci | `DEEPSEEK_API_KEY` (dan opsional `GEMINI_API_KEY`) di `backend/.env` atau environment variable hosting. Hanya dibaca server, dikirim lewat header (`Authorization: Bearer` / `x-goog-api-key`), tidak pernah ke peramban |
+| Model | `DEEPSEEK_MODEL` / `GEMINI_MODEL` (daftar dipisah koma). Model atau penyedia berikutnya dipakai otomatis bila sibuk (429/5xx) atau saldo habis (402) |
+| Peran | **Pembimbing proses berpikir**: server menyusun rencana bimbingan (jenis kesulitan → tahap Mathematical Literacy + jenis beban kognitif + strategi; tingkat bantuan 1–3; aturan fase RMT), lalu memasukkannya ke instruksi AI. Rincian: [08-PENGELOLAAN-COGNITIVE-LOAD.md](08-PENGELOLAAN-COGNITIVE-LOAD.md) |
 | Validitas penelitian | Ditolak (HTTP 423) selama siswa punya sesi tes yang belum dikumpulkan; tombolnya juga tidak ada di layar tes |
-| Privasi | Yang dikirim ke Gemini hanya percakapan dan teks soal/langkah. Nama dan kode siswa tidak dikirim. Isi percakapan tidak disimpan di server |
-| Biaya | Batas per siswa: `ASISTEN_BATAS_PER_JAM` (20) dan `ASISTEN_BATAS_PER_HARI` (60). Setiap pertanyaan dicatat (log `asisten`, hanya halaman & panjang pesan) |
+| Privasi | Yang dikirim ke penyedia AI hanya percakapan dan konteks soal/langkah. Nama dan kode siswa tidak dikirim. Isi percakapan tidak disimpan di server |
+| Biaya & data | Batas per siswa: `ASISTEN_BATAS_PER_JAM` (20) dan `ASISTEN_BATAS_PER_HARI` (60). Setiap pertanyaan dicatat (log `asisten`: fase, jenis kesulitan, tingkat bantuan; tanpa isi) → dasbor guru & kolom CSV `ai_*` |
 | Bintang latihan | Setiap pertanyaan ke asisten dihitung sebagai satu bantuan mediasi |
 | Uji | `tests/test_asisten.py` memakai klien tiruan, tanpa panggilan jaringan |
 

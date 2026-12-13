@@ -12,7 +12,8 @@ dari HP di mana saja lewat alamat `https://USERNAME.pythonanywhere.com`.
   tersedia untuk akun gratis. Adaptor `a2wsgi` (`backend/app/wsgi.py`) menjembatani FastAPI ke WSGI.
 - Basis data SQLite (`backend/data.db`) **tersimpan permanen** di PythonAnywhere, sehingga skor tes tidak hilang
   saat server dimulai ulang.
-- Akun gratis hanya boleh mengakses situs yang diizinkan, lewat proxy. Domain `.googleapis.com` (Gemini) ada di
+- Akun gratis hanya boleh mengakses situs yang diizinkan, lewat proxy. `api.deepseek.com` (DeepSeek) dan
+  `.googleapis.com` (Gemini) ada di
   daftar izin. Langkah 4 memastikannya langsung dari server Anda.
 
 ## 1. Daftar dan periksa versi Python
@@ -44,30 +45,31 @@ Masih di folder `backend`, buat berkas `.env`:
 nano .env
 ```
 
-Ketik dua baris berikut (ganti `ISI_KUNCI_ANDA` dengan kunci Gemini), lalu simpan dengan **Ctrl+O, Enter, Ctrl+X**:
+Ketik dua baris berikut (ganti `ISI_KUNCI_ANDA` dengan kunci DeepSeek), lalu simpan dengan **Ctrl+O, Enter, Ctrl+X**:
 
 ```
-GEMINI_API_KEY=ISI_KUNCI_ANDA
+DEEPSEEK_API_KEY=ISI_KUNCI_ANDA
 KPK_COOKIE_SECURE=1
 ```
 
 - `KPK_COOKIE_SECURE=1` membuat cookie masuk hanya dikirim lewat HTTPS.
 - Berkas `.env` hanya ada di server Anda dan **tidak pernah** masuk ke GitHub.
 
-## 4. Pastikan asisten AI bisa menghubungi Gemini
+## 4. Pastikan asisten AI bisa menghubungi DeepSeek
 
 ```bash
 python cek_asisten.py
 ```
 
-Hasil yang diharapkan diakhiri dengan `BERHASIL. Contoh jawaban asisten: …`.
+Hasil yang diharapkan: `BERHASIL (deepseek). Contoh jawaban asisten: …`.
 
 | Jika muncul | Artinya dan solusinya |
 |---|---|
 | `Kunci terpasang : TIDAK` | Berkas `.env` belum ada atau salah tulis. Ulangi langkah 3 |
-| `GAGAL` dan sebelumnya ada `HTTP 400/403` | Kunci tidak valid atau belum diizinkan untuk Gemini API. Periksa kunci di Google AI Studio / Cloud Console |
+| `GAGAL` dengan `Saldo layanan AI habis` | Saldo DeepSeek kosong. Isi saldo di platform.deepseek.com |
+| `GAGAL` dan sebelumnya ada `HTTP 401` | Kunci DeepSeek salah. Periksa kembali isi `.env` |
 | `GAGAL` tanpa kode HTTP (koneksi gagal) | Proxy tidak terpakai. Tambahkan baris `HTTPS_PROXY=http://proxy.server:3128` ke `.env`, lalu coba lagi |
-| `Asisten sedang sibuk` | Model Gemini sedang penuh. Coba lagi beberapa menit kemudian |
+| `Asisten sedang sibuk` | Layanan AI sedang penuh. Coba lagi beberapa menit kemudian |
 
 Aplikasi tetap bisa dipasang walaupun langkah ini gagal. Hanya tombol asistennya yang tidak berfungsi.
 

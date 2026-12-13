@@ -126,6 +126,14 @@ function tabelHasil(data) {
   );
 }
 
+const SINGKAT_KESULITAN = { memahami_soal: 'soal', memilih_strategi: 'cara', prosedur: 'hitung', memeriksa: 'cek', lainnya: 'lain' };
+
+/** {memahami_soal: 2, prosedur: 1, ...} -> "soal 2 · hitung 1" */
+function ringkasKesulitan(k = {}) {
+  const isi = Object.entries(k).filter(([, n]) => n > 0).map(([id, n]) => `${SINGKAT_KESULITAN[id] || id} ${n}`);
+  return isi.length ? isi.join(' · ') : '–';
+}
+
 function tabelRmt(data) {
   const sel = (n, maks) => h('td', { class: 'angka' }, maks ? `${n}/${maks}` : String(n));
   return h('div', {},
@@ -136,17 +144,17 @@ function tabelRmt(data) {
           h('th', { class: 'angka', title: 'Fase 1: Pengembangan kognitif' }, 'Fase 1'),
           h('th', { class: 'angka', title: 'Fase 2: Pengembangan konten sebagai proses' }, 'Fase 2'),
           h('th', { class: 'angka', title: 'Fase 3: Praktik konstruksi kognitif konseptual' }, 'Fase 3'),
-          h('th', { class: 'angka' }, 'Soal latihan'), h('th', { class: 'angka' }, 'Refleksi'), h('th', { class: 'angka' }, 'Tanya AI'),
+          h('th', { class: 'angka' }, 'Soal latihan'), h('th', { class: 'angka' }, 'Refleksi'), h('th', { class: 'angka' }, 'Tanya AI'), h('th', {}, 'Kesulitan ke AI'),
         )),
         h('tbody', {}, data.siswa.length
           ? data.siswa.map((s) => h('tr', {},
               h('td', {}, s.kode_siswa), h('td', {}, s.nama),
               sel(s.rmt.fase1, JUMLAH_AKTIVITAS[1]), sel(s.rmt.fase2, JUMLAH_AKTIVITAS[2]), sel(s.rmt.fase3, JUMLAH_AKTIVITAS[3]),
-              sel(s.rmt.latihan), sel(s.rmt.refleksi), sel(s.rmt.asisten ?? 0)))
-          : h('tr', {}, h('td', { colspan: 8, class: 'muted' }, 'Belum ada siswa.'))),
+              sel(s.rmt.latihan), sel(s.rmt.refleksi), sel(s.rmt.asisten ?? 0), h('td', { class: 'kecil' }, ringkasKesulitan(s.rmt.kesulitan_ai))))
+          : h('tr', {}, h('td', { colspan: 9, class: 'muted' }, 'Belum ada siswa.'))),
       ),
     ),
-    h('p', { class: 'kecil muted' }, 'Fase = banyak aktivitas RMT yang sudah diselesaikan. Soal latihan = soal Fase 3 yang diselesaikan. Refleksi = jawaban refleksi dan transendensi yang diisi. Tanya AI = banyak pertanyaan ke asisten belajar.'),
+    h('p', { class: 'kecil muted' }, 'Fase = banyak aktivitas RMT yang sudah diselesaikan. Soal latihan = soal Fase 3 yang diselesaikan. Refleksi = jawaban refleksi dan transendensi yang diisi. Tanya AI = banyak pertanyaan ke asisten belajar. Kesulitan ke AI: soal = memahami soal, cara = memilih cara, hitung = di tengah perhitungan, cek = memeriksa jawaban.'),
   );
 }
 

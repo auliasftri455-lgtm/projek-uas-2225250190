@@ -71,6 +71,22 @@ dengan satu kesalahan hitung yang disengaja), dan dasbor guru.
 - [x] Panduan → [07-DEPLOY-PYTHONANYWHERE.md](07-DEPLOY-PYTHONANYWHERE.md)
 - [ ] Pasang di PythonAnywhere dan jalankan `cek_asisten.py` di sana
 
+## Tahap 1 tugas (Sabtu, 5 Desember 2026)
+- [ ] Perbaiki instrumen Mathematical Literacy sesuai koreksi dosen (01-SOAL-LATIHAN + `soal_literasi.json` + uji)
+- [ ] Uji coba instrumen kepada siswa S01 (siswa yang diwawancarai)
+- [ ] Skoring dengan kisi-kisi dan rubrik; scan/foto jawaban; unggah ke Google Drive
+- [ ] Isi 08-PENGELOLAAN-COGNITIVE-LOAD bagian 5 dengan temuan uji coba
+
+## Tahap 2 tugas (Sabtu, 12 Desember 2026) — Fase 11: Chatbot DeepSeek pembimbing
+- [x] Penyedia DeepSeek (utama) dengan Gemini sebagai cadangan; kunci hanya di `backend/.env`
+- [x] Rencana bimbingan: jenis kesulitan → tahap ML + beban kognitif + strategi; tingkat bantuan 1–3; aturan fase RMT
+- [x] Panel chatbot: pilihan jenis kesulitan, keterangan tahap/tingkat bantuan; data kesulitan di dasbor guru & CSV
+- [x] Diuji otomatis (93 uji Python) dan dengan AI sungguhan (perilaku Fase 2 diperbaiki: 3/3 tidak mendefinisikan istilah)
+- [x] Dokumen 08-PENGELOLAAN-COGNITIVE-LOAD
+- [ ] Pasang `DEEPSEEK_API_KEY` dan uji dengan DeepSeek sungguhan (`python cek_asisten.py`)
+- [ ] Sesuaikan perilaku chatbot dengan temuan uji coba Tahap 1
+- [ ] Pasang di PythonAnywhere; commit dan push
+
 ## Fase 7 — Uji Coba & Revisi
 - [ ] Uji keterbacaan dengan 1–3 siswa (termasuk S01 jika memungkinkan), dengan metode *think-aloud*
 - [ ] Konfirmasi ulang preferensi game (DS01)

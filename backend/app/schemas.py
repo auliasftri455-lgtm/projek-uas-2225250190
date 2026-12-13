@@ -1,12 +1,12 @@
 from __future__ import annotations
 
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, Field
 
 
 class MasukSiswa(BaseModel):
-    kode_kelas: str = Field(min_length=3, max_length=12)
+    kode_kelas: str | None = Field(default=None, min_length=3, max_length=12)
     nama_panggilan: str = Field(min_length=1, max_length=40)
 
 
@@ -58,9 +58,19 @@ class PesanRiwayat(BaseModel):
 
 
 class KonteksAsisten(BaseModel):
+    """Apa yang sedang dilihat dan dialami siswa; dipakai untuk merancang bimbingan (bukan data pribadi)."""
+
     halaman: str = Field(default="", max_length=60)
     soal: str = Field(default="", max_length=1200)
     instruksi: str = Field(default="", max_length=400)
+    fase: int | None = Field(default=None, ge=1, le=3)  # fase RMT aktivitas
+    aktivitas: str = Field(default="", max_length=60)
+    fungsi: list[Annotated[str, Field(max_length=60)]] = Field(default=[], max_length=6)  # fungsi kognitif langkah ini
+    langkah_ke: int | None = Field(default=None, ge=1, le=30)
+    langkah_total: int | None = Field(default=None, ge=1, le=30)
+    salah: int = Field(default=0, ge=0, le=99)  # percobaan salah di langkah ini
+    mediasi: int = Field(default=0, ge=0, le=10)  # pertanyaan mediasi yang sudah dibuka di langkah ini
+    kesulitan: Literal["", "memahami_soal", "memilih_strategi", "prosedur", "memeriksa"] = ""
 
 
 class TanyaAsisten(BaseModel):

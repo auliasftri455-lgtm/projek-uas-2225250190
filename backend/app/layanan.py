@@ -66,6 +66,10 @@ def hitung_log(db: Session, sesi: SesiTes) -> dict[str, int]:
     return {"petunjuk": jenis.count("petunjuk"), "buka_catatan": jenis.count("buka_catatan")}
 
 
+# Jenis kesulitan yang dipilih siswa saat bertanya ke asisten AI (lihat core/asisten.py).
+JENIS_KESULITAN_AI = ("memahami_soal", "memilih_strategi", "prosedur", "memeriksa", "lainnya")
+
+
 def hitung_rmt(db: Session, siswa_id: int, sampai: datetime | None = None) -> dict[str, int]:
     """Kemajuan belajar RMT seorang siswa (sampai waktu tertentu, misalnya saat tes dikumpulkan).
 
@@ -80,6 +84,7 @@ def hitung_rmt(db: Session, siswa_id: int, sampai: datetime | None = None) -> di
         q = q.where(LogAktivitas.waktu <= sampai)
     aktivitas: dict[int, set[str]] = {1: set(), 2: set(), 3: set()}
     latihan = refleksi = asisten = 0
+    kesulitan_ai = {k: 0 for k in JENIS_KESULITAN_AI}
     for jenis, data_json in db.execute(q).all():
         if jenis == "latihan":
             latihan += 1
@@ -87,6 +92,11 @@ def hitung_rmt(db: Session, siswa_id: int, sampai: datetime | None = None) -> di
             refleksi += 1
         elif jenis == "asisten":
             asisten += 1
+            try:
+                k = json.loads(data_json).get("kesulitan") or "lainnya"
+            except (ValueError, AttributeError):
+                k = "lainnya"
+            kesulitan_ai[k if k in kesulitan_ai else "lainnya"] += 1
         else:
             try:
                 data = json.loads(data_json)
@@ -102,4 +112,5 @@ def hitung_rmt(db: Session, siswa_id: int, sampai: datetime | None = None) -> di
         "latihan": latihan,
         "refleksi": refleksi,
         "asisten": asisten,
+        "kesulitan_ai": kesulitan_ai,
     }

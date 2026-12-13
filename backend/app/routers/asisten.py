@@ -10,7 +10,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from ..auth import siswa_saat_ini
-from ..core.asisten import AsistenGagal, KlienAsisten
+from ..core.asisten import AsistenGagal, KlienAsisten, rancang_bimbingan
 from ..db import get_db
 from ..models import LogAktivitas, Pengguna, SesiTes, sekarang
 from ..schemas import TanyaAsisten
@@ -32,7 +32,8 @@ def _jumlah_tanya(db: Session, siswa_id: int, sejak) -> int:
 
 @router.get("/status")
 def status(request: Request) -> dict:
-    return {"aktif": _klien(request).aktif}
+    klien = _klien(request)
+    return {"aktif": klien.aktif, "penyedia": list(getattr(klien, "nama_penyedia", []))}
 
 
 @router.post("/tanya")
@@ -58,20 +59,28 @@ def tanya(
     if _jumlah_tanya(db, siswa.id, kini - timedelta(days=1)) >= per_hari:
         raise HTTPException(429, "Batas pertanyaan hari ini sudah tercapai. Lanjutkan besok, ya.")
 
+    riwayat = [r.model_dump() for r in data.riwayat]
+    konteks = data.konteks.model_dump()
+    bimbingan = rancang_bimbingan(riwayat, konteks)
     try:
-        jawaban = klien.tanya(
-            data.pesan.strip(),
-            [r.model_dump() for r in data.riwayat],
-            data.konteks.model_dump(),
-        )
+        jawaban = klien.tanya(data.pesan.strip(), riwayat, konteks)
     except AsistenGagal as e:
         raise HTTPException(503, str(e)) from None
 
-    # Dicatat untuk batas dan penelitian: hanya halaman dan panjang pesan, bukan isi percakapan.
+    # Dicatat untuk batas dan penelitian: rencana bimbingannya, BUKAN isi percakapan.
     db.add(LogAktivitas(
         siswa_id=siswa.id,
         jenis="asisten",
-        data_json=json.dumps({"halaman": data.konteks.halaman, "panjang_pesan": len(data.pesan)}),
+        data_json=json.dumps({
+            "halaman": data.konteks.halaman,
+            "fase": bimbingan.fase,
+            "kesulitan": bimbingan.jenis,
+            "tingkat": bimbingan.tingkat,
+            "panjang_pesan": len(data.pesan),
+        }),
     ))
     db.commit()
-    return {"jawaban": jawaban}
+    return {
+        "jawaban": jawaban,
+        "bimbingan": {"kesulitan": bimbingan.jenis, "tingkat": bimbingan.tingkat, "tahap_ml": bimbingan.tahap_ml, "beban": bimbingan.beban},
+    }

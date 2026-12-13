@@ -13,8 +13,9 @@ Dikembangkan oleh Aulia Safitri (S1 Pendidikan Matematika) berdasarkan analisis 
 - **Mediasi "🤔 Bantu aku berpikir":** tiga pertanyaan bertahap yang menuntun, tidak memberi jawaban.
 - **Alat psikologis:** tabel kelipatan, garis bilangan, pohon faktor, tabel pangkat, dan diagram Venn faktor prima.
 - **Fungsi kognitif RMT** ditampilkan di setiap langkah, dengan refleksi dan transendensi di akhir aktivitas.
-- **Asisten belajar AI (Gemini)** yang berperan sebagai mediator: bertanya balik, tidak memberi jawaban,
-  hanya membahas matematika, dan **tidak tersedia selama tes**.
+- **Chatbot AI (DeepSeek) sebagai pembimbing proses berpikir:** membimbing tahapan Mathematical Literacy,
+  mengelola beban kognitif sesuai jenis kesulitan siswa, memberi bantuan bertingkat tanpa jawaban akhir, mengikuti
+  fase RMT, dan **tidak tersedia selama tes**.
 
 - **Langkah demi langkah:** satu langkah per layar, dengan ringkasan langkah yang sudah selesai.
 - **Diagnostik prasyarat:** kelipatan, faktor, dan bilangan prima.
@@ -41,6 +42,7 @@ Dikembangkan oleh Aulia Safitri (S1 Pendidikan Matematika) berdasarkan analisis 
 | 05 | [Roadmap](docs/05-ROADMAP.md) | Fase pengerjaan dan kriteria selesai |
 | 06 | [Pendekatan RMT](docs/06-PENDEKATAN-RMT.md) | Tiga fase, fungsi kognitif, mediasi, alat psikologis, paduan RMT–CLT |
 | 07 | [Memasang di PythonAnywhere](docs/07-DEPLOY-PYTHONANYWHERE.md) | Panduan langkah demi langkah agar siswa bisa mengakses dari mana saja |
+| 08 | [Pengelolaan Cognitive Load](docs/08-PENGELOLAAN-COGNITIVE-LOAD.md) | Beban intrinsik/ekstrinsik/germane per aktivitas dan perilaku chatbot AI |
 | — | [CLAUDE.md](CLAUDE.md) | Aturan untuk asisten AI saat menulis kode |
 
 ## Menjalankan
@@ -58,11 +60,12 @@ uvicorn app.main:app --reload    # buka http://localhost:8000
 ### Mengaktifkan asisten belajar AI (opsional)
 
 1. Salin `backend/.env.example` menjadi `backend/.env`.
-2. Isi `GEMINI_API_KEY=` dengan kunci Gemini API Anda.
+2. Isi `DEEPSEEK_API_KEY=` dengan kunci DeepSeek API Anda (dari platform.deepseek.com).
+   `GEMINI_API_KEY` opsional, sebagai cadangan.
 3. Jalankan ulang server. Tanpa kunci, aplikasi tetap berjalan, tetapi tombol asisten tidak tampil.
 
 > **Jangan pernah meng-commit `backend/.env`.** Berkas itu sudah ada di `.gitignore`. Saat deploy, isi
-> `GEMINI_API_KEY` lewat pengaturan *environment variables* di layanan hosting, bukan lewat berkas.
+> `DEEPSEEK_API_KEY` lewat pengaturan *environment variables* di layanan hosting, atau buat `backend/.env` langsung di server.
 
 Langkah pertama di aplikasi:
 1. Buka tab **Guru** → "Belum punya akun? Daftar" → buat akun (nama pengguna + PIN).
@@ -79,7 +82,7 @@ Saat deploy ke HTTPS, set variabel lingkungan `KPK_COOKIE_SECURE=1`. Lokasi basi
 ## Uji
 
 ```bash
-cd backend && pytest                 # 79 uji: logika KPK, mesin penilaian, API, data RMT, asisten AI
+cd backend && pytest                 # 93 uji: logika KPK, mesin penilaian, API, data RMT, asisten AI
 cd frontend && node --test tests/    # 64 uji: logika KPK, pemeriksa, antrean offline, isi aktivitas RMT
 cd backend && ruff check .
 ```

@@ -2,6 +2,7 @@
 // Dipakai oleh aktivitas RMT (views/belajar.js) dan latihan (views/latihan.js).
 
 import { catatLog } from '../api.js';
+import { namaFungsi } from '../rmt/fungsi.js';
 import { bacaSaya, tulisSaya } from '../store.js';
 import { h, tombol } from '../ui.js';
 import { tombolAsisten } from './asisten.js';
@@ -41,6 +42,7 @@ export function mainkanLangkah({ wadah, langkah, kartu, posisi, asal, dataLog = 
       catatLog('petunjuk', { asal, ...dataLog, langkah: l + 1, ke });
     });
     let sudahBenar = false;
+    let salahLangkah = 0; // percobaan salah di langkah ini (sinyal tingkat bantuan asisten AI)
     const terakhir = l === langkah.length - 1;
     const aksi = tombol(lk.bebas ? 'Simpan' : 'Periksa', () => {
       if (sudahBenar) {
@@ -55,7 +57,10 @@ export function mainkanLangkah({ wadah, langkah, kartu, posisi, asal, dataLog = 
         catatFungsi(lk.fungsi);
         aksi.textContent = terakhir ? 'Selesai →' : 'Lanjut →';
         isian.el.querySelectorAll('input, select, textarea, button').forEach((x) => (x.disabled = true));
-      } else salah += 1;
+      } else {
+        salah += 1;
+        salahLangkah += 1;
+      }
     }, { varian: 'utama penuh' });
 
     const [kiri, kanan, rasio] = posisi(l);
@@ -73,7 +78,18 @@ export function mainkanLangkah({ wadah, langkah, kartu, posisi, asal, dataLog = 
         med.tombol,
         tombol('📒 Catatan', () => bukaPanelCatatan(asal), { varian: 'kecil' }),
         // Setiap pertanyaan ke asisten AI dihitung sebagai satu bantuan mediasi (mempengaruhi bintang).
-        tombolAsisten(() => ({ halaman: asal, soal: kartu?.teks || '', instruksi: lk.instruksi }), () => (mediasi += 1)),
+        tombolAsisten(() => ({
+          halaman: asal,
+          soal: kartu?.teks || '',
+          instruksi: lk.instruksi,
+          fase: dataLog.fase ?? (asal === 'latihan' ? 3 : null),
+          aktivitas: String(dataLog.aktivitas ?? (dataLog.level ? `latihan-level-${dataLog.level}` : '')),
+          fungsi: (lk.fungsi || []).map(namaFungsi).slice(0, 6),
+          langkah_ke: l + 1,
+          langkah_total: langkah.length,
+          salah: salahLangkah,
+          mediasi: med.terpakai,
+        }), () => (mediasi += 1)),
       ),
       h('div', { style: { marginTop: '16px' } }, aksi),
     );

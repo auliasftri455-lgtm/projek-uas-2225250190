@@ -13,6 +13,7 @@ literacy. Proyek UAS mahasiswa S1 Pendidikan Matematika. Baca dokumen `docs/` **
 4. `docs/04-ARSITEKTUR.md` — struktur folder, API, dan model data
 5. `docs/05-ROADMAP.md` — fase yang sedang dikerjakan
 6. `docs/06-PENDEKATAN-RMT.md` — pendekatan pembelajaran RMT (fase, fungsi kognitif, mediasi)
+7. `docs/08-PENGELOLAAN-COGNITIVE-LOAD.md` — pengelolaan beban kognitif per aktivitas dan perilaku chatbot
 
 ## Bahasa & Teknologi
 
@@ -73,7 +74,10 @@ cd backend && ruff check .                    # lint Python (B008 dikecualikan u
     - asisten tidak boleh dipasang di layar tes, dan server wajib menolak (423) selama tes berlangsung;
     - jangan mengirim nama/kode siswa ke penyedia AI, dan jangan menyimpan isi percakapan di server;
     - uji tidak boleh memanggil jaringan: pakai `asisten_klien` tiruan di `create_app`;
-    - perubahan instruksi sistem harus tetap menjaga peran mediator (tidak memberi jawaban akhir).
+    - perubahan instruksi sistem harus tetap menjaga peran mediator (tidak memberi jawaban akhir);
+    - penyedia utama DeepSeek (`DEEPSEEK_API_KEY`), Gemini opsional sebagai cadangan;
+    - logika pedagogis (jenis kesulitan, tingkat bantuan, fase RMT) ada di `rancang_bimbingan` dan wajib diuji;
+      setelah mengubah instruksi sistem, uji perilakunya dengan AI sungguhan (lihat 08 bagian 3.5).
 
 ## Gaya Kode
 

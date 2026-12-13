@@ -10,7 +10,7 @@ from .test_penilaian import KUNCI
 @pytest.fixture
 def app(tmp_path):
     # Asisten nonaktif di uji: tidak boleh ada panggilan jaringan sungguhan.
-    return create_app(f"sqlite:///{(tmp_path / 'uji.db').as_posix()}", asisten_klien=KlienAsisten(kunci=""))
+    return create_app(f"sqlite:///{(tmp_path / 'uji.db').as_posix()}", asisten_klien=KlienAsisten())
 
 
 @pytest.fixture
@@ -130,7 +130,7 @@ def test_rmt_progres_refleksi_dan_csv(app, guru, kelas):
     assert c.post("/api/log", json={"entri": log}).status_code == 204
 
     hasil = guru.get(f"/api/guru/kelas/{kelas['id']}/hasil").json()
-    assert hasil["siswa"][0]["rmt"] == {"fase1": 1, "fase2": 1, "fase3": 0, "latihan": 1, "refleksi": 2, "asisten": 0}
+    assert hasil["siswa"][0]["rmt"] == {"fase1": 1, "fase2": 1, "fase3": 0, "latihan": 1, "refleksi": 2, "asisten": 0, "kesulitan_ai": {"memahami_soal": 0, "memilih_strategi": 0, "prosedur": 0, "memeriksa": 0, "lainnya": 0}}
 
     refleksi = guru.get(f"/api/guru/kelas/{kelas['id']}/refleksi").json()
     assert {r["aktivitas"] for r in refleksi} == {"f1-pola", "f3-refleksi"}

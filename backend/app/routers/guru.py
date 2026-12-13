@@ -13,7 +13,7 @@ from sqlalchemy.orm import Session
 from ..auth import guru_saat_ini
 from ..core import bank_soal
 from ..db import get_db
-from ..layanan import hitung_log, hitung_rmt, rekap_sesi
+from ..layanan import JENIS_KESULITAN_AI, hitung_log, hitung_rmt, rekap_sesi
 from ..models import JawabanTahap, Kelas, LogAktivitas, Pengguna, SesiTes
 from ..schemas import BuatKelas, NilaiGuru
 
@@ -187,6 +187,8 @@ def ekspor_csv(kelas_id: int, guru: Pengguna = Depends(guru_saat_ini), db: Sessi
         "waktu_pengerjaan_menit", "jumlah_mediasi", "jumlah_buka_catatan", "menunggu_penilaian_guru",
         # Kemajuan RMT sampai tes dikumpulkan (untuk melihat dosis perlakuan sebelum pretest/posttest)
         "aktivitas_fase1", "aktivitas_fase2", "aktivitas_fase3", "soal_latihan", "jumlah_refleksi", "jumlah_tanya_ai",
+        # Jenis kesulitan yang dibawa siswa ke asisten AI (dasar merancang bantuan)
+        "ai_memahami_soal", "ai_memilih_cara", "ai_menghitung", "ai_memeriksa", "ai_lainnya",
     ])
     for s in _sesi_kelas(db, kelas):
         if not s.selesai:
@@ -198,6 +200,7 @@ def ekspor_csv(kelas_id: int, guru: Pengguna = Depends(guru_saat_ini), db: Sessi
             s.siswa.kode_siswa, s.jenis, r["skor"]["MR"], r["skor"]["FS"], r["skor"]["EM"], r["skor"]["IE"],
             r["total"], r["durasi_menit"], log["petunjuk"], log["buka_catatan"], r["menunggu_guru"],
             rmt["fase1"], rmt["fase2"], rmt["fase3"], rmt["latihan"], rmt["refleksi"], rmt["asisten"],
+            *(rmt["kesulitan_ai"][k] for k in JENIS_KESULITAN_AI),
         ])
     nama_file = f"hasil_{kelas.kode}.csv"
     return StreamingResponse(

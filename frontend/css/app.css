@@ -922,3 +922,26 @@ th.angka {
   min-height: 48px;
   flex: 1;
 }
+.chat-keterangan {
+  display: block;
+  margin-top: 6px;
+  font-size: 0.78rem;
+  color: var(--muted);
+  white-space: normal;
+}
+.chat-saran .chip[aria-pressed='true'] {
+  background: var(--primary);
+  color: var(--primary-text);
+}
+.chat-kesulitan {
+  margin-bottom: 8px;
+}
+.chat-kesulitan.ringkas .chat-saran {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.chat-kesulitan.ringkas .chip {
+  white-space: nowrap;
+  flex: none;
+}

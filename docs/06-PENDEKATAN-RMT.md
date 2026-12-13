@@ -75,7 +75,10 @@ Katalog lengkap ada di `frontend/js/rmt/fungsi.js`.
 
 Mediasi **bertanya, tidak memberi jawaban**. Umpan balik salah tetap menunjuk *letak* kesalahan.
 
-**Asisten belajar AI (🤖 Tanya asisten)** memperluas mediasi ini untuk pertanyaan bebas siswa. Instruksi sistemnya
+**Asisten belajar AI (🤖 Tanya asisten, DeepSeek)** memperluas mediasi ini untuk pertanyaan bebas siswa. Server
+menyusun rencana bimbingan sesuai fase RMT, jenis kesulitan, dan tingkat bantuan (lihat
+[08-PENGELOLAAN-COGNITIVE-LOAD.md](08-PENGELOLAAN-COGNITIVE-LOAD.md)); pada Fase 2 chatbot tidak mendefinisikan istilah
+agar siswa menemukannya sendiri. Instruksi sistemnya
 (`backend/app/core/asisten.py`) menerapkan kriteria MLE yang sama: satu pertanyaan penuntun per giliran, tidak
 memberi jawaban akhir, mengajak siswa memeriksa jawabannya sendiri, contoh memakai bilangan lain, dan semangat
 singkat bila siswa putus asa. Asisten **tidak tersedia selama tes**, sehingga skor tes tetap mengukur kemampuan
@@ -125,7 +128,7 @@ Untuk mencegah kontaminasi posttest, aktivitas dan latihan **tidak memakai pasan
 | Jumlah pertanyaan mediasi yang dibuka | log `petunjuk` (nama lama, berarti mediasi) | CSV `jumlah_mediasi` (selama tes) |
 | Jawaban refleksi & transendensi | log `refleksi` | Dasbor guru (tab Refleksi), sebagai data kualitatif |
 | Beban kognitif yang dirasakan | log `beban` (skala Paas 1–9) | Basis data |
-| Pertanyaan ke asisten AI | log `asisten` (tanpa isi percakapan) | Dasbor guru (tab RMT), CSV `jumlah_tanya_ai` |
+| Pertanyaan ke asisten AI | log `asisten` (fase, jenis kesulitan, tingkat bantuan; tanpa isi percakapan) | Dasbor guru (tab RMT), CSV `jumlah_tanya_ai`, `ai_*` |
 
 Kolom kemajuan RMT di CSV dihitung **sampai saat tes itu dikumpulkan**, sehingga dosis perlakuan sebelum pretest
 dan sebelum posttest dapat dibandingkan.
